@@ -30,8 +30,8 @@
     direction: ltr;
   }
 
-  .logo { display: flex; align-items: center; }
-  .logo img { height: 36px; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo img { height: 40px; width: auto; }
   .logo-text {
     font-family: Arial, Helvetica, sans-serif;
     font-weight: 900;
@@ -501,7 +501,10 @@
 
 <!-- Header -->
 <div class="header">
-  <div class="logo"><span class="logo-text">X<span class="accent">-</span>PLANET</span></div>
+  <div class="logo">
+    <img src="chef-bust.png" alt="X-Planet">
+    <span class="logo-text">X<span class="accent">-</span>PLANET</span>
+  </div>
   <div class="header-center">
     <div class="header-title" data-i18n="header_title">Kumpir Builder</div>
     <button class="restart-btn" id="restart-btn" onclick="restart()" data-i18n="restart">Start over</button>
@@ -611,7 +614,7 @@
       <button onclick="window.print()"><span data-i18n="print">Print recipe</span></button>
     </div>
     <div class="xp-cta">
-      <div class="xp-cta-title">Russian &amp; European cooking school</div>
+      <div class="xp-cta-title">International cooking school</div>
       <div class="xp-cta-subtitle">100+ recipes, weekly live classes, expert chefs from across the world.<br>From the team behind X-Planet.</div>
       <a href="#" class="xp-cta-btn">Join the Club →</a>
     </div>
