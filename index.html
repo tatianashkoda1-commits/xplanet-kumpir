@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kumpir Builder | X-Planet</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #FDF8F3;
+    color: #2D2A26;
+    min-height: 100vh;
+    padding-bottom: 130px;
+  }
+
+  /* Header */
+  .header {
+    background: #fff;
+    border-bottom: 3px solid #E85D3A;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    direction: ltr;
+  }
+
+  .logo { display: flex; align-items: center; }
+  .logo img { height: 36px; }
+  .logo-text {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    color: #2D2A26;
+    text-transform: uppercase;
+  }
+  .logo-text .accent { color: #E85D3A; }
+
+  .header-center {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .header-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #2D2A26;
+  }
+
+  .restart-btn {
+    padding: 6px 14px;
+    border: 2px solid #D4A052;
+    border-radius: 18px;
+    background: #fff;
+    color: #D4A052;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+  .restart-btn:hover { background: #D4A052; color: #fff; }
+
+  .lang-switcher { display: flex; gap: 6px; direction: ltr; }
+  .lang-btn {
+    padding: 5px 12px;
+    border: 2px solid #E85D3A;
+    border-radius: 16px;
+    background: #fff;
+    color: #E85D3A;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-btn.active { background: #E85D3A; color: #fff; }
+  .lang-btn:hover { opacity: 0.8; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px 20px; }
+
+  /* Slogan */
+  .slogan {
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    font-weight: 600;
+    margin: 0 0 14px;
+    font-style: italic;
+  }
+
+  /* Progress bar — 6 dots */
+  .progress {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    margin: 0 0 28px;
+    flex-wrap: wrap;
+  }
+  .progress-step { display: flex; align-items: center; }
+  .progress-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #e0e0e0;
+    color: #999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .progress-dot.active { background: #E85D3A; color: #fff; }
+  .progress-dot.done { background: #E85D3A; color: #fff; }
+  .progress-label {
+    position: absolute;
+    top: 42px;
+    white-space: nowrap;
+    font-size: 10px;
+    font-weight: 600;
+    color: #999;
+  }
+  .progress-dot.active .progress-label,
+  .progress-dot.done .progress-label { color: #E85D3A; }
+  .progress-line {
+    width: 36px; height: 3px;
+    background: #e0e0e0;
+    transition: background 0.3s;
+  }
+  .progress-line.done { background: #E85D3A; }
+
+  /* Section title */
+  .section-title { text-align: center; margin: 14px 0 6px; }
+  .section-title h2 { font-size: 24px; font-weight: 800; color: #E85D3A; }
+  .section-title p { color: #888; font-size: 13px; margin-top: 4px; }
+
+  /* Category tabs */
+  .category-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 8px 0 6px;
+    flex-wrap: wrap;
+  }
+  .cat-tab {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #eee;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .cat-tab.active { background: #E85D3A; color: #fff; }
+  .cat-tab:hover { opacity: 0.8; }
+
+  /* Strip + cards — обе на одной ширине 720px, по центру */
+  .strip-container { margin: 8px 0; }
+
+  .strip-img {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin: 10px auto 8px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    cursor: pointer;
+  }
+  .strip-img.single {
+    max-width: 200px;
+    max-height: 200px;
+  }
+
+  .cards {
+    display: grid;
+    gap: 10px;
+    margin: 8px auto 20px;
+    max-width: 720px;
+  }
+  /* Leftover cards (без полоски сверху) — auto-fill */
+  .strip-container > .cards:not([style*="grid-template-columns"]) {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .card {
+    background: #fff;
+    border: 2px solid #e8e8e8;
+    border-radius: 12px;
+    padding: 10px 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    position: relative;
+    min-width: 0;
+  }
+  .card:hover {
+    border-color: #E85D3A;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(232,93,58,0.12);
+  }
+  .card.selected {
+    border-color: #E85D3A;
+    background: #FBEDE5;
+    box-shadow: 0 0 0 2px rgba(232,93,58,0.2);
+  }
+  .card .card-name {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 3px;
+    line-height: 1.25;
+  }
+  .card .card-desc { font-size: 11px; color: #888; line-height: 1.35; }
+  .card .card-check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #E85D3A;
+    color: #fff;
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+    display: none;
+  }
+  .card.selected .card-check { display: block; }
+
+  /* Navigation */
+  .nav-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 14px 0 6px;
+  }
+  .btn {
+    padding: 10px 26px;
+    border: none;
+    border-radius: 24px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-back {
+    background: #fff;
+    border: 2px solid #ccc;
+    color: #666;
+  }
+  .btn-next {
+    background: #E85D3A;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(232,93,58,0.3);
+  }
+  .btn-next:disabled {
+    background: #ccc;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .btn-orange {
+    background: #D4A052;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(212,160,82,0.3);
+  }
+
+  .selected-count {
+    text-align: center;
+    margin: 4px 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #E85D3A;
+  }
+  .mix-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #D4A052;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+
+  /* Base detail (шаг 1 картофель / шаг 2 сырно-масляная база) */
+  .base-detail {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 8px auto;
+    max-width: 560px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: none;
+  }
+  .base-detail h3 { color: #E85D3A; margin-bottom: 8px; font-size: 15px; }
+  .base-detail ul { list-style: none; padding: 0; }
+  .base-detail li {
+    padding: 3px 0;
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .base-detail li .amount { font-weight: 600; color: #E85D3A; }
+
+  /* Result */
+  .result {
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 760px;
+    margin: 0 auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .result h2 {
+    text-align: center;
+    color: #E85D3A;
+    font-size: 24px;
+    margin-bottom: 5px;
+  }
+  .result .result-subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 25px;
+  }
+  .result-section {
+    margin: 14px 0;
+    padding: 15px;
+    background: #FDF8F3;
+    border-radius: 10px;
+  }
+  .result-section h3 {
+    color: #E85D3A;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+  .result-section.orange { background: #FCF3E8; }
+  .result-section.orange h3 { color: #D4A052; }
+  .result-section.red { background: #FFF0F0; }
+  .result-section.red h3 { color: #C9413B; }
+  .result-section.purple { background: #F5F0FA; }
+  .result-section.purple h3 { color: #7B4CAF; }
+  .result-section ul { list-style: none; padding: 0; }
+  .result-section li {
+    padding: 4px 0;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .result-section li .amount { font-weight: 600; color: #E85D3A; }
+  .result-steps { margin: 18px 0; }
+  .result-steps h3 { color: #E85D3A; font-size: 15px; margin-bottom: 10px; }
+  .result-steps ol { padding-left: 20px; }
+  .result-steps li { padding: 5px 0; font-size: 14px; line-height: 1.5; }
+  .result-warning {
+    background: #FFF3E0;
+    border-left: 4px solid #D4A052;
+    padding: 10px 15px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+
+  /* X-Planet CTA block */
+  .xp-cta {
+    margin: 30px auto 10px;
+    max-width: 760px;
+    background: linear-gradient(135deg, #E85D3A 0%, #D4A052 100%);
+    border-radius: 18px;
+    padding: 26px 30px;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(232,93,58,0.25);
+  }
+  .xp-cta-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .xp-cta-subtitle {
+    font-size: 14px;
+    opacity: 0.95;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .xp-cta-btn {
+    display: inline-block;
+    padding: 13px 36px;
+    background: #fff;
+    color: #E85D3A;
+    border-radius: 28px;
+    font-weight: 800;
+    font-size: 15px;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .xp-cta-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+  .print-result { text-align: center; margin: 20px 0; }
+  .print-result button {
+    padding: 10px 25px;
+    background: #fff;
+    border: 2px solid #E85D3A;
+    border-radius: 25px;
+    color: #E85D3A;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* My Kumpir panel — fixed bottom */
+  .my-kumpir {
+    position: fixed;
+    left: 50%;
+    bottom: 15px;
+    transform: translateX(-50%);
+    max-width: 1060px;
+    width: calc(100% - 30px);
+    background: #fff;
+    border: 2px solid #E85D3A;
+    border-radius: 16px;
+    padding: 12px 18px;
+    box-shadow: 0 6px 25px rgba(0,0,0,0.12);
+    z-index: 90;
+    display: none;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .my-kumpir-title {
+    font-weight: 800;
+    color: #E85D3A;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .mp-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mp-item {
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #FBEDE5;
+    color: #E85D3A;
+  }
+  .mp-item.base-cheese { background: #FCF3E8; color: #D4A052; }
+  .mp-item.filling { background: #FEF3E8; color: #C9413B; }
+  .mp-item.sauce { background: #FFE8E8; color: #C9413B; }
+  .mp-item.finish { background: #F5F0FA; color: #7B4CAF; }
+
+  /* Step visibility */
+  .step-section { display: none; }
+  .step-section.active { display: block; }
+
+  @media print {
+    .header, .progress, .nav-buttons, .print-result, .my-kumpir, .btn, .slogan { display: none !important; }
+    .result { box-shadow: none; }
+    body { background: #fff; padding: 0; }
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .cards { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .card { padding: 8px 10px; }
+    .card .card-name { font-size: 12px; }
+    .card .card-desc { font-size: 10px; }
+    .strip-img { max-height: 160px; }
+    .strip-img.single { max-width: 160px; max-height: 160px; }
+    .progress-line { width: 18px; }
+    .progress-dot { width: 32px; height: 32px; font-size: 13px; }
+    .progress-label { top: 38px; font-size: 10px; }
+    .header { padding: 10px 15px; flex-wrap: wrap; gap: 8px; }
+    .header-center { position: static; transform: none; order: 3; width: 100%; justify-content: center; margin-top: 5px; }
+    .section-title h2 { font-size: 20px; }
+    .result { padding: 20px 15px; }
+    .my-kumpir { bottom: 8px; padding: 10px 14px; max-height: 110px; }
+  }
+
+  /* RTL */
+  [dir="rtl"] .header { flex-direction: row-reverse; }
+  [dir="rtl"] .result-section li { flex-direction: row-reverse; }
+  [dir="rtl"] .result-steps ol { padding-left: 0; padding-right: 20px; }
+  [dir="rtl"] .result-warning { border-left: none; border-right: 4px solid #D4A052; }
+  [dir="rtl"] .card .card-check { right: auto; left: 6px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo"><span class="logo-text">X<span class="accent">-</span>PLANET</span></div>
+  <div class="header-center">
+    <div class="header-title" data-i18n="header_title">Kumpir Builder</div>
+    <button class="restart-btn" id="restart-btn" onclick="restart()" data-i18n="restart">Start over</button>
+  </div>
+  <div style="width: 36px;"></div>
+</div>
+
+<div class="container">
+  <div class="slogan" data-i18n="slogan">Стамбульский уличный хит — твоя версия за 5 кликов</div>
+
+  <!-- Progress -->
+  <div class="progress">
+    <div class="progress-step"><div class="progress-dot active" id="prog1">1<span class="progress-label" data-i18n="step_potato">Картофель</span></div></div>
+    <div class="progress-line" id="line1"></div>
+    <div class="progress-step"><div class="progress-dot" id="prog2">2<span class="progress-label" data-i18n="step_cheesebase">База</span></div></div>
+    <div class="progress-line" id="line2"></div>
+    <div class="progress-step"><div class="progress-dot" id="prog3">3<span class="progress-label" data-i18n="step_filling">Начинка</span></div></div>
+    <div class="progress-line" id="line3"></div>
+    <div class="progress-step"><div class="progress-dot" id="prog4">4<span class="progress-label" data-i18n="step_sauce">Соус</span></div></div>
+    <div class="progress-line" id="line4"></div>
+    <div class="progress-step"><div class="progress-dot" id="prog5">5<span class="progress-label" data-i18n="step_finish">Финиш</span></div></div>
+    <div class="progress-line" id="line5"></div>
+    <div class="progress-step"><div class="progress-dot" id="prog6">6<span class="progress-label" data-i18n="step_result">Рецепт</span></div></div>
+  </div>
+
+  <!-- STEP 1: Potato type -->
+  <div class="step-section active" id="step1">
+    <div class="section-title">
+      <h2 data-i18n="choose_potato">Выберите картофель</h2>
+      <p data-i18n="choose_potato_desc">Тип клубня и способ запекания — основа кумпира</p>
+    </div>
+    <div class="mix-hint" data-i18n="potato_hint">Можно выбрать несколько — получите рецепт на каждый</div>
+    <div id="potato-container"></div>
+    <div class="selected-count" id="potatoes-count"></div>
+    <div class="base-detail" id="potato-detail"></div>
+    <div class="nav-buttons">
+      <button class="btn btn-next" id="next1" disabled onclick="goStep(2)" data-i18n="next">Далее</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Cheese-butter base (inside potato) -->
+  <div class="step-section" id="step2">
+    <div class="section-title">
+      <h2 data-i18n="choose_cheesebase">Сырно-масляная основа</h2>
+      <p data-i18n="choose_cheesebase_desc">Что разминается с мякотью внутри картофеля</p>
+    </div>
+    <div class="mix-hint" data-i18n="cheesebase_hint">Можно выбрать несколько — смешайте разные базы</div>
+    <div id="cheesebase-container"></div>
+    <div class="selected-count" id="cheesebases-count"></div>
+    <div class="base-detail" id="cheesebase-detail"></div>
+    <div class="nav-buttons">
+      <button class="btn btn-back" onclick="goStep(1)" data-i18n="back">Назад</button>
+      <button class="btn btn-next" id="next2" disabled onclick="goStep(3)" data-i18n="next">Далее</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Fillings -->
+  <div class="step-section" id="step3">
+    <div class="section-title">
+      <h2 data-i18n="choose_filling">Выберите начинку</h2>
+      <p data-i18n="choose_filling_desc">Множественный выбор — граммовки поделятся на все</p>
+    </div>
+    <div class="mix-hint" data-i18n="mix_hint">Смешивайте — граммовки пересчитаются автоматически</div>
+    <div class="category-tabs" id="filling-tabs"></div>
+    <div id="filling-container"></div>
+    <div class="selected-count" id="fillings-count"></div>
+    <div class="nav-buttons">
+      <button class="btn btn-back" onclick="goStep(2)" data-i18n="back">Назад</button>
+      <button class="btn btn-next" id="next3" disabled onclick="goStep(4)" data-i18n="next">Далее</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Sauces -->
+  <div class="step-section" id="step4">
+    <div class="section-title">
+      <h2 data-i18n="choose_sauce">Выберите соус</h2>
+      <p data-i18n="choose_sauce_desc">Льём щедро зигзагом по всей поверхности</p>
+    </div>
+    <div class="mix-hint" data-i18n="sauce_hint">Можно выбрать несколько — классика стамбула это кетчуп+майонез</div>
+    <div id="sauce-container"></div>
+    <div class="selected-count" id="sauces-count"></div>
+    <div class="nav-buttons">
+      <button class="btn btn-back" onclick="goStep(3)" data-i18n="back">Назад</button>
+      <button class="btn btn-next" id="next4" disabled onclick="goStep(5)" data-i18n="next">Далее</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: Finish / topping -->
+  <div class="step-section" id="step5">
+    <div class="section-title">
+      <h2 data-i18n="choose_finish">Финиш и посыпка</h2>
+      <p data-i18n="choose_finish_desc">То, что идёт сверху после соусов — цвет, хруст, аромат</p>
+    </div>
+    <div class="mix-hint" data-i18n="finish_hint">Можно выбрать несколько — или пропустить этот шаг</div>
+    <div id="finish-container"></div>
+    <div class="selected-count" id="finishes-count"></div>
+    <div class="nav-buttons">
+      <button class="btn btn-back" onclick="goStep(4)" data-i18n="back">Назад</button>
+      <button class="btn btn-next" id="next5" onclick="goStep(6)" data-i18n="done">Готово!</button>
+    </div>
+  </div>
+
+  <!-- STEP 6: Result -->
+  <div class="step-section" id="step6">
+    <div class="result" id="result-card"></div>
+    <div class="print-result">
+      <button onclick="window.print()"><span data-i18n="print">Print recipe</span></button>
+    </div>
+    <div class="xp-cta">
+      <div class="xp-cta-title">Russian &amp; European cooking school</div>
+      <div class="xp-cta-subtitle">100+ recipes, weekly live classes, expert chefs from across the world.<br>From the team behind X-Planet.</div>
+      <a href="#" class="xp-cta-btn">Join the Club →</a>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-orange" onclick="restart()" data-i18n="new_kumpir">Build another kumpir</button>
+    </div>
+  </div>
+</div>
+
+<!-- My Kumpir panel -->
+<div class="my-kumpir" id="my-kumpir-panel">
+  <div class="my-kumpir-title" id="mp-title">Мой кумпир</div>
+  <div class="mp-content" id="mp-content"></div>
+</div>
+
+<script>
+// =====================================================
+// DATA
+// =====================================================
+const DATA = {
+
+  // ----- STEP 1: Potato -----
+  potatoes: [
+    {
+      id: 'classic',
+      name: { ru: 'Классический', en: 'Classic', es: 'Clásico', zh: '经典', ar: 'كلاسيكي' },
+      desc: { ru: 'В духовке, 1 час — пышная мякоть', en: 'Oven-baked 1h — fluffy flesh', es: 'Horno 1h — pulpa esponjosa', zh: '烤箱烤1小时——松软果肉', ar: 'في الفرن ساعة — لبّ هش' },
+      ingredients: [
+        { name: { ru: 'Картофель крупный', en: 'Large potato', es: 'Patata grande', zh: '大土豆', ar: 'بطاطس كبيرة' }, amount: '1 шт / 400 г' },
+        { name: { ru: 'Оливковое масло', en: 'Olive oil', es: 'Aceite de oliva', zh: '橄榄油', ar: 'زيت زيتون' }, amount: '10 мл / ml' },
+        { name: { ru: 'Крупная соль', en: 'Coarse salt', es: 'Sal gruesa', zh: '粗盐', ar: 'ملح خشن' }, amount: '3 г / g' }
+      ],
+      howto: {
+        ru: 'Картофель вымыть, обсушить, наколоть вилкой в 6-8 местах. Натереть маслом, обвалять в соли. Запекать при 200°C 60 минут (до мягкости в центре). Надрезать крест-накрест, сжать бока — мякоть поднимется.',
+        en: 'Wash and dry potato, prick 6-8 times with fork. Rub with oil, roll in salt. Bake at 200°C/400°F for 60 min until center is soft. Cut crosswise, squeeze sides — flesh rises.',
+        es: 'Lavar y secar la patata, pincharla 6-8 veces. Frotar con aceite, rebozar en sal. Hornear a 200°C 60 min hasta que el centro esté blando. Cortar en cruz, apretar los lados.',
+        zh: '土豆洗净擦干，用叉子扎6-8下。涂油滚盐。200°C烤60分钟至中心变软。十字切开，挤压两侧使果肉隆起。',
+        ar: 'اغسل البطاطس وجففها، وخزها بالشوكة 6-8 مرات. ادهنها بالزيت وغطِها بالملح. اخبزها على 200°م لمدة 60 دقيقة حتى تنضج. اقطعها بشكل صليب واضغط الجوانب.'
+      }
+    },
+    {
+      id: 'batat',
+      name: { ru: 'Батат', en: 'Sweet potato', es: 'Batata', zh: '红薯', ar: 'بطاطا حلوة' },
+      desc: { ru: 'Сладкий, карамелизуется по краям', en: 'Sweet, caramelized edges', es: 'Dulce, bordes caramelizados', zh: '甘甜，边缘焦糖化', ar: 'حلو، حواف مكرملة' },
+      ingredients: [
+        { name: { ru: 'Батат крупный', en: 'Large sweet potato', es: 'Batata grande', zh: '大红薯', ar: 'بطاطا حلوة كبيرة' }, amount: '1 шт / 400 г' },
+        { name: { ru: 'Оливковое масло', en: 'Olive oil', es: 'Aceite de oliva', zh: '橄榄油', ar: 'زيت زيتون' }, amount: '10 мл / ml' },
+        { name: { ru: 'Соль', en: 'Salt', es: 'Sal', zh: '盐', ar: 'ملح' }, amount: '2 г / g' }
+      ],
+      howto: {
+        ru: 'Батат наколоть вилкой, смазать маслом, посолить. Запекать при 200°C 45-50 минут. Кожица станет морщинистой, сахара выступят по краям — это идеал. Надрезать, раскрыть.',
+        en: 'Prick sweet potato with fork, brush with oil, salt. Bake at 200°C/400°F for 45-50 min. Skin wrinkles, sugars caramelize at edges. Cut open.',
+        es: 'Pinchar la batata, untar con aceite, salar. Hornear a 200°C 45-50 min. La piel se arruga, los azúcares se caramelizan. Abrir.',
+        zh: '用叉子扎红薯，涂油撒盐。200°C烤45-50分钟。表皮起皱，边缘焦糖化。切开。',
+        ar: 'اوخز البطاطا الحلوة بالشوكة، ادهنها بالزيت، ملّحها. اخبزها على 200°م لمدة 45-50 دقيقة. تتجعد القشرة ويتكرمل السكر. اقطعها.'
+      }
+    },
+    {
+      id: 'foil',
+      name: { ru: 'В фольге', en: 'In foil', es: 'En papel de aluminio', zh: '锡纸包烤', ar: 'بورق الألمنيوم' },
+      desc: { ru: 'Нежнее, сочнее, без хрустящей корочки', en: 'Tender, juicy, no crust', es: 'Tierno, jugoso, sin corteza', zh: '柔嫩多汁，无脆皮', ar: 'طري، عصيري، بدون قشرة' },
+      ingredients: [
+        { name: { ru: 'Картофель крупный', en: 'Large potato', es: 'Patata grande', zh: '大土豆', ar: 'بطاطس كبيرة' }, amount: '1 шт / 400 г' },
+        { name: { ru: 'Сливочное масло', en: 'Butter', es: 'Mantequilla', zh: '黄油', ar: 'زبدة' }, amount: '15 г / g' },
+        { name: { ru: 'Соль, перец', en: 'Salt, pepper', es: 'Sal, pimienta', zh: '盐、胡椒', ar: 'ملح، فلفل' }, amount: 'по вкусу' }
+      ],
+      howto: {
+        ru: 'Картофель надрезать крест-накрест (не до конца), внутрь положить кусочек масла, посолить. Плотно завернуть в фольгу. Запекать при 200°C 1 час 15 минут. Мякоть получится пропаренной и тающей.',
+        en: 'Cut potato crosswise (not through), insert butter, salt. Wrap tightly in foil. Bake at 200°C/400°F for 1h 15min. Flesh steams soft and melting.',
+        es: 'Cortar patata en cruz (sin llegar al fondo), meter mantequilla, salar. Envolver en aluminio. Hornear 200°C 1h 15min. Pulpa al vapor.',
+        zh: '土豆十字切开（不切断），塞入黄油和盐。用锡纸紧紧包裹。200°C烤1小时15分钟。果肉蒸得软糯。',
+        ar: 'اقطع البطاطس بشكل صليب (دون القطع تماماً)، ضع الزبدة والملح. لفّها بإحكام في ورق الألمنيوم. اخبزها على 200°م لساعة و15 دقيقة.'
+      }
+    },
+    {
+      id: 'grill',
+      name: { ru: 'На гриле', en: 'On grill', es: 'A la parrilla', zh: '烤架上', ar: 'على الشواية' },
+      desc: { ru: 'С дымком, хрустящая корочка', en: 'Smoky, crispy skin', es: 'Ahumada, piel crujiente', zh: '烟熏味，脆皮', ar: 'بنكهة الدخان، قشرة مقرمشة' },
+      ingredients: [
+        { name: { ru: 'Картофель крупный', en: 'Large potato', es: 'Patata grande', zh: '大土豆', ar: 'بطاطس كبيرة' }, amount: '1 шт / 400 г' },
+        { name: { ru: 'Оливковое масло', en: 'Olive oil', es: 'Aceite de oliva', zh: '橄榄油', ar: 'زيت زيتون' }, amount: '15 мл / ml' },
+        { name: { ru: 'Розмарин, чеснок', en: 'Rosemary, garlic', es: 'Romero, ajo', zh: '迷迭香、蒜', ar: 'إكليل الجبل، ثوم' }, amount: 'по вкусу' }
+      ],
+      howto: {
+        ru: 'Картофель обернуть маслом с розмарином и давленым чесноком. Завернуть в двойную фольгу. Положить на угли или решётку гриля на 40 минут, переворачивая. Мякоть пропитается ароматом дыма.',
+        en: 'Coat potato in oil with rosemary and crushed garlic. Wrap in double foil. Place on coals or grill grate for 40 min, turning. Flesh absorbs smoky flavor.',
+        es: 'Untar patata con aceite, romero y ajo. Envolver en doble aluminio. Poner en brasas o parrilla 40 min, girando. Aroma ahumado.',
+        zh: '土豆用迷迭香蒜蓉油涂抹。双层锡纸包裹。炭火或烤架上烤40分钟，翻面。果肉吸收烟熏味。',
+        ar: 'ادهن البطاطس بزيت إكليل الجبل والثوم المهروس. لفّها بورق ألمنيوم مزدوج. ضعها على الجمر أو شواية 40 دقيقة مع التقليب.'
+      }
+    },
+    {
+      id: 'express',
+      name: { ru: 'Экспресс', en: 'Express', es: 'Exprés', zh: '快速', ar: 'سريع' },
+      desc: { ru: 'Микроволновка + гриль = 20 минут', en: 'Microwave + grill = 20 min', es: 'Microondas + grill = 20 min', zh: '微波+烤架=20分钟', ar: 'ميكروويف + شواية = 20 دقيقة' },
+      ingredients: [
+        { name: { ru: 'Картофель крупный', en: 'Large potato', es: 'Patata grande', zh: '大土豆', ar: 'بطاطس كبيرة' }, amount: '1 шт / 400 г' },
+        { name: { ru: 'Оливковое масло', en: 'Olive oil', es: 'Aceite de oliva', zh: '橄榄油', ar: 'زيت زيتون' }, amount: '10 мл / ml' },
+        { name: { ru: 'Соль', en: 'Salt', es: 'Sal', zh: '盐', ar: 'ملح' }, amount: '3 г / g' }
+      ],
+      howto: {
+        ru: 'Картофель наколоть, смазать маслом, завернуть во влажное полотенце или пищевую плёнку. В микроволновке 8-10 минут на максимальной мощности. Развернуть, натереть солью, отправить в духовку под гриль на 5-7 минут для корочки.',
+        en: 'Prick potato, brush with oil, wrap in damp towel or cling film. Microwave 8-10 min at max. Unwrap, salt, place under oven grill 5-7 min for crust.',
+        es: 'Pinchar patata, untar aceite, envolver en paño húmedo o film. Microondas 8-10 min al máximo. Desenvolver, salar, al grill del horno 5-7 min.',
+        zh: '扎土豆，涂油，用湿毛巾或保鲜膜包裹。微波炉最高火8-10分钟。打开，撒盐，放入烤箱烤架5-7分钟出脆皮。',
+        ar: 'اوخز البطاطس، ادهنها بالزيت، لفّها بمنشفة مبللة أو نايلون طعام. في الميكروويف 8-10 دقائق على أعلى طاقة. افتحها، ملّحها، ضعها تحت شواية الفرن 5-7 دقائق.'
+      }
+    }
+  ],
+
+  // ----- STEP 2: Cheese-butter base (what's mashed into the flesh) -----
+  cheeseBases: [
+    {
+      id: 'cb_istanbul',
+      name: { ru: 'Стамбульская классика', en: 'Istanbul classic', es: 'Clásico de Estambul', zh: '伊斯坦布尔经典', ar: 'كلاسيك إسطنبول' },
+      desc: { ru: 'Кашар + сливочное масло', en: 'Kashar + butter', es: 'Kashar + mantequilla', zh: '卡沙尔 + 黄油', ar: 'قشقوان + زبدة' },
+      ingredients: [
+        { name: { ru: 'Кашар (или сулугуни)', en: 'Kashar (or suluguni)', es: 'Kashar (o suluguni)', zh: '卡沙尔奶酪', ar: 'جبن قشقوان' }, amount: '60 г / g' },
+        { name: { ru: 'Сливочное масло', en: 'Butter', es: 'Mantequilla', zh: '黄油', ar: 'زبدة' }, amount: '40 г / g' }
+      ],
+      howto: {
+        ru: 'Кашар натереть на крупной тёрке. Масло нарезать кубиками. В горячую разрезанную картофелину сразу положить масло, сверху сыр. Быстро размять вилкой с мякотью — сыр должен расплавиться. Должна получиться однородная кремовая масса.',
+        en: 'Coarsely grate kashar. Cube butter. Put butter into hot cut potato, top with cheese. Quickly mash with fork into flesh — cheese must melt. Aim for smooth creamy mass.',
+        es: 'Rallar kashar grueso. Cortar mantequilla en cubos. En la patata caliente cortada poner mantequilla, encima el queso. Aplastar rápido con tenedor — el queso debe derretirse.',
+        zh: '粗刨卡沙尔奶酪。黄油切丁。切开的热土豆中放入黄油，上面放奶酪。快速用叉子压入果肉，奶酪必须融化。',
+        ar: 'ابشر القشقوان خشناً. قطّع الزبدة مكعبات. ضع الزبدة في البطاطس الساخنة المقطوعة، ثم الجبن فوقها. اهرسها بسرعة بالشوكة — يجب أن يذوب الجبن.'
+      }
+    },
+    {
+      id: 'cb_cheddar',
+      name: { ru: 'С чеддером', en: 'Cheddar', es: 'Cheddar', zh: '切达芝士', ar: 'شيدر' },
+      desc: { ru: 'Острее, американский оттенок', en: 'Sharper, American touch', es: 'Más intenso, toque americano', zh: '更浓郁，美式风味', ar: 'أقوى، طابع أمريكي' },
+      ingredients: [
+        { name: { ru: 'Чеддер выдержанный', en: 'Aged cheddar', es: 'Cheddar curado', zh: '陈年切达', ar: 'شيدر معتق' }, amount: '70 г / g' },
+        { name: { ru: 'Сливочное масло', en: 'Butter', es: 'Mantequilla', zh: '黄油', ar: 'زبدة' }, amount: '30 г / g' }
+      ],
+      howto: {
+        ru: 'Чеддер натереть на мелкой тёрке — он плавится медленнее кашара, нужна мелкая стружка. Масло и сыр размять вилкой с горячей мякотью до однородности. Вкус получится острее, с ореховыми нотами.',
+        en: 'Finely grate cheddar — melts slower than kashar, needs fine shreds. Mash butter and cheese with hot flesh until smooth. Sharper, nutty flavor.',
+        es: 'Rallar cheddar fino — se derrite más lento que kashar. Aplastar con tenedor hasta suavizar. Sabor más intenso, notas de nuez.',
+        zh: '细刨切达——比卡沙尔融化慢，需要细丝。用叉子与热果肉压匀。风味更浓郁，带坚果香。',
+        ar: 'ابشر الشيدر ناعماً — يذوب أبطأ من القشقوان. اهرسه مع اللب الساخن حتى التجانس. نكهة أقوى بلمسة مكسرات.'
+      }
+    },
+    {
+      id: 'cb_parmesan',
+      name: { ru: 'Пармезан + трюфель', en: 'Parmesan + truffle', es: 'Parmesano + trufa', zh: '帕玛森 + 松露', ar: 'بارميزان + كمأة' },
+      desc: { ru: 'Премиум-версия с трюфельным маслом', en: 'Premium with truffle oil', es: 'Premium con aceite de trufa', zh: '松露油高端版', ar: 'نسخة فاخرة بزيت الكمأة' },
+      ingredients: [
+        { name: { ru: 'Пармезан', en: 'Parmesan', es: 'Parmesano', zh: '帕玛森', ar: 'بارميزان' }, amount: '50 г / g' },
+        { name: { ru: 'Сливочное масло', en: 'Butter', es: 'Mantequilla', zh: '黄油', ar: 'زبدة' }, amount: '30 г / g' },
+        { name: { ru: 'Трюфельное масло', en: 'Truffle oil', es: 'Aceite de trufa', zh: '松露油', ar: 'زيت الكمأة' }, amount: '5 мл / ml' }
+      ],
+      howto: {
+        ru: 'Пармезан натереть на мелкой тёрке. Масло + пармезан быстро размять с горячей мякотью. В самом конце (когда блюдо подаётся) добавить 2-3 капли трюфельного масла — нагревать его нельзя, аромат улетит.',
+        en: 'Finely grate parmesan. Mash butter and parmesan with hot flesh. At the very end (when serving) add 2-3 drops of truffle oil — never heat it, aroma vanishes.',
+        es: 'Rallar parmesano fino. Aplastar mantequilla y parmesano con pulpa caliente. Al final (al servir) añadir 2-3 gotas de aceite de trufa — nunca calentar.',
+        zh: '细刨帕玛森。黄油和帕玛森与热果肉压匀。最后上桌时加2-3滴松露油——切勿加热，否则香气挥发。',
+        ar: 'ابشر البارميزان ناعماً. اهرس الزبدة والبارميزان مع اللب الساخن. في النهاية (عند التقديم) أضف 2-3 قطرات من زيت الكمأة — لا تسخّنه أبداً.'
+      }
+    },
+    {
+      id: 'cb_goat',
+      name: { ru: 'Козий + оливковое', en: 'Goat cheese + olive oil', es: 'Queso de cabra + aceite', zh: '山羊奶酪 + 橄榄油', ar: 'جبن الماعز + زيت زيتون' },
+      desc: { ru: 'Лёгкий, французская нота', en: 'Light, French note', es: 'Ligero, toque francés', zh: '清爽法式风味', ar: 'خفيف، لمسة فرنسية' },
+      ingredients: [
+        { name: { ru: 'Козий сыр мягкий', en: 'Soft goat cheese', es: 'Queso de cabra suave', zh: '软山羊奶酪', ar: 'جبن ماعز طري' }, amount: '60 г / g' },
+        { name: { ru: 'Оливковое масло E.V.', en: 'Extra virgin olive oil', es: 'Aceite oliva E.V.', zh: '特级初榨橄榄油', ar: 'زيت زيتون بكر ممتاز' }, amount: '20 мл / ml' },
+        { name: { ru: 'Тимьян', en: 'Thyme', es: 'Tomillo', zh: '百里香', ar: 'زعتر' }, amount: '1 г / g' }
+      ],
+      howto: {
+        ru: 'Козий сыр размять вилкой в тарелке. Добавить в горячую картофелину вместе с оливковым маслом и листиками тимьяна. Перемешать до кремовой массы с лёгкой кислинкой. Масло сохраняет зелёный аромат — не нагревать.',
+        en: 'Mash goat cheese with fork on a plate. Add to hot potato with olive oil and thyme leaves. Mix into creamy tangy mass. Oil keeps its green aroma — don\'t heat.',
+        es: 'Aplastar queso de cabra en un plato. Añadir a la patata caliente con aceite y tomillo. Mezclar hasta crema ácida suave. No calentar el aceite.',
+        zh: '盘中用叉子压山羊奶酪。加入热土豆，加橄榄油和百里香叶。拌成带酸味奶油状。不要加热橄榄油。',
+        ar: 'اهرس جبن الماعز بالشوكة في طبق. أضفه إلى البطاطس الساخنة مع زيت الزيتون والزعتر. اخلط حتى تحصل على قوام كريمي. لا تسخّن الزيت.'
+      }
+    },
+    {
+      id: 'cb_garlic',
+      name: { ru: 'Чесночное масло с зеленью', en: 'Garlic herb butter', es: 'Mantequilla de ajo y hierbas', zh: '蒜香香草黄油', ar: 'زبدة بالثوم والأعشاب' },
+      desc: { ru: 'Постная — без сыра', en: 'Plant-based — no cheese', es: 'Vegano — sin queso', zh: '素食无奶酪', ar: 'صيامي — بدون جبن' },
+      ingredients: [
+        { name: { ru: 'Сливочное масло', en: 'Butter', es: 'Mantequilla', zh: '黄油', ar: 'زبدة' }, amount: '50 г / g' },
+        { name: { ru: 'Чеснок', en: 'Garlic', es: 'Ajo', zh: '蒜', ar: 'ثوم' }, amount: '2 зубчика' },
+        { name: { ru: 'Петрушка + укроп', en: 'Parsley + dill', es: 'Perejil + eneldo', zh: '欧芹+莳萝', ar: 'بقدونس + شبت' }, amount: '10 г / g' }
+      ],
+      howto: {
+        ru: 'Масло размягчить при комнатной температуре. Чеснок раздавить прессом. Зелень мелко порубить. Смешать всё до однородности. Положить в горячую картофелину, размять с мякотью — масло растает, пропитает мякоть чесночно-зелёным ароматом.',
+        en: 'Soften butter at room temp. Press garlic. Finely chop herbs. Mix together. Add to hot potato, mash with flesh — butter melts, flesh soaks up garlic-herb aroma.',
+        es: 'Ablandar mantequilla. Prensar ajo. Picar hierbas. Mezclar. Añadir a patata caliente, aplastar — se derrite y aromatiza.',
+        zh: '黄油室温软化。蒜压蓉。香草切碎。全部拌匀。放入热土豆，与果肉压匀——黄油融化，浸透蒜香草香。',
+        ar: 'طرّي الزبدة بحرارة الغرفة. اهرس الثوم. افرم الأعشاب ناعماً. اخلط كل شيء. أضفه للبطاطس الساخنة واهرسها — تذوب الزبدة وتمتص النكهة.'
+      }
+    },
+    {
+      id: 'cb_three',
+      name: { ru: 'Три сыра', en: 'Three cheeses', es: 'Tres quesos', zh: '三种奶酪', ar: 'ثلاث أجبان' },
+      desc: { ru: 'Кашар + чеддер + пармезан', en: 'Kashar + cheddar + parmesan', es: 'Kashar + cheddar + parmesano', zh: '卡沙尔+切达+帕玛森', ar: 'قشقوان + شيدر + بارميزان' },
+      ingredients: [
+        { name: { ru: 'Кашар', en: 'Kashar', es: 'Kashar', zh: '卡沙尔', ar: 'قشقوان' }, amount: '30 г / g' },
+        { name: { ru: 'Чеддер', en: 'Cheddar', es: 'Cheddar', zh: '切达', ar: 'شيدر' }, amount: '30 г / g' },
+        { name: { ru: 'Пармезан', en: 'Parmesan', es: 'Parmesano', zh: '帕玛森', ar: 'بارميزان' }, amount: '20 г / g' },
+        { name: { ru: 'Сливочное масло', en: 'Butter', es: 'Mantequilla', zh: '黄油', ar: 'زبدة' }, amount: '30 г / g' }
+      ],
+      howto: {
+        ru: 'Все три сыра натереть на тёрке (пармезан — мелкой, остальные крупной). Смешать. Масло и сырную смесь положить в горячий картофель, размять до кремовости. Получится сложный вкус с тремя слоями: мягким кашаром, острым чеддером и солёно-ореховым пармезаном.',
+        en: 'Grate all three cheeses (parmesan fine, others coarse). Mix. Add butter and cheese blend to hot potato, mash until creamy. Complex flavor with three layers.',
+        es: 'Rallar los tres quesos (parmesano fino, otros grueso). Mezclar. Añadir mantequilla y mezcla de quesos a la patata caliente, aplastar hasta cremoso.',
+        zh: '三种奶酪刨丝（帕玛森细，其余粗）。混合。黄油与奶酪混合加入热土豆，压至奶油状。三层复合风味。',
+        ar: 'ابشر الأجبان الثلاثة (البارميزان ناعم، الباقي خشن). اخلطها. أضف الزبدة وخليط الأجبان إلى البطاطس الساخنة، اهرسها حتى القوام الكريمي.'
+      }
+    },
+    {
+      id: 'cb_cream',
+      name: { ru: 'Сливочный сыр с зеленью', en: 'Cream cheese & herbs', es: 'Queso crema con hierbas', zh: '奶油芝士香草', ar: 'جبنة كريمية بالأعشاب' },
+      desc: { ru: 'Нежная, как ресторанное пюре', en: 'Tender, restaurant-style purée', es: 'Suave, estilo restaurante', zh: '柔嫩，餐厅级泥', ar: 'طري كالبوريه الفاخر' },
+      ingredients: [
+        { name: { ru: 'Сливочный сыр', en: 'Cream cheese', es: 'Queso crema', zh: '奶油芝士', ar: 'جبنة كريمية' }, amount: '70 г / g' },
+        { name: { ru: 'Сливочное масло', en: 'Butter', es: 'Mantequilla', zh: '黄油', ar: 'زبدة' }, amount: '20 г / g' },
+        { name: { ru: 'Шнитт-лук или укроп', en: 'Chives or dill', es: 'Cebollino o eneldo', zh: '细香葱或莳萝', ar: 'ثوم معمر أو شبت' }, amount: '5 г / g' }
+      ],
+      howto: {
+        ru: 'Сливочный сыр и масло комнатной температуры. Зелень мелко порубить. Всё смешать вилкой до однородности. Ввести в горячую картофелину, взбить вилкой с мякотью до воздушной кремовой массы. Получится мягкая, тающая, как крем-брюле на основе.',
+        en: 'Cream cheese and butter at room temp. Chop herbs fine. Mix with fork until smooth. Fold into hot potato, whip with flesh until airy creamy. Soft, melting, crème-brûlée-like base.',
+        es: 'Queso crema y mantequilla a temperatura ambiente. Picar hierbas. Mezclar con tenedor. Incorporar en patata caliente, batir hasta aireado. Base tipo crème brûlée.',
+        zh: '奶油芝士和黄油室温软化。香草切碎。用叉子拌匀。放入热土豆，与果肉搅打至蓬松奶油状。柔嫩如焦糖布丁。',
+        ar: 'الجبنة الكريمية والزبدة بحرارة الغرفة. افرم الأعشاب ناعماً. اخلطها بالشوكة. أضفها للبطاطس الساخنة واخفقها مع اللب حتى تصبح هوائية كريمية.'
+      }
+    }
+  ],
+
+  // ----- STEP 3: Fillings (множ, с табами) -----
+  fillings: {
+
+    meat: [
+      { id: 'm1', name: { ru: 'Курица гриль', en: 'Grilled chicken', es: 'Pollo a la parrilla', zh: '烤鸡肉', ar: 'دجاج مشوي' }, items: { ru: '70 г филе, обжаренного полосками, приправленного паприкой', en: '70 g fillet, sautéed strips with paprika', es: '70 g filete en tiras con pimentón', zh: '70克鸡胸条，红椒粉调味', ar: '70 غ صدر دجاج شرائح بالبابريكا' } },
+      { id: 'm2', name: { ru: 'Бекон', en: 'Bacon', es: 'Tocino', zh: '培根', ar: 'لحم مقدد' }, items: { ru: '50 г бекона, обжаренного до хрустящей корочки', en: '50 g bacon, fried crispy', es: '50 g tocino crujiente', zh: '50克脆煎培根', ar: '50 غ لحم مقدد مقرمش' } },
+      { id: 'm3', name: { ru: 'Ветчина', en: 'Ham', es: 'Jamón', zh: '火腿', ar: 'جامبون' }, items: { ru: '60 г ветчины, нарезанной кубиком', en: '60 g diced ham', es: '60 g jamón en cubos', zh: '60克火腿丁', ar: '60 غ جامبون مكعبات' } },
+      { id: 'm4', name: { ru: 'Сосиски', en: 'Sausages', es: 'Salchichas', zh: '香肠', ar: 'نقانق' }, items: { ru: '70 г сосисок, нарезанных кружочками, слегка обжаренных', en: '70 g sausages, sliced and pan-fried', es: '70 g salchichas en rodajas salteadas', zh: '70克香肠片，略煎', ar: '70 غ نقانق شرائح مقلية قليلاً' } },
+      { id: 'm5', name: { ru: 'Кебаб', en: 'Kebab', es: 'Kebab', zh: '烤肉串', ar: 'كباب' }, items: { ru: '70 г мясного кебаба (баранина/говядина), крупными кусочками', en: '70 g kebab meat (lamb/beef), chunks', es: '70 g kebab (cordero/ternera) en trozos', zh: '70克烤肉块（羊肉/牛肉）', ar: '70 غ كباب (لحم غنم/بقر) قطع' } },
+      { id: 'm6', name: { ru: 'Бастурма', en: 'Basturma', es: 'Basturma', zh: '土耳其风干牛肉', ar: 'بسطرمة' }, items: { ru: '30 г бастурмы, тонко нарезанной', en: '30 g thinly sliced basturma', es: '30 g basturma en láminas finas', zh: '30克风干牛肉薄片', ar: '30 غ بسطرمة شرائح رقيقة' } },
+      { id: 'm7', name: { ru: 'Пастрома', en: 'Pastrami', es: 'Pastrami', zh: '熏牛肉', ar: 'باسترامي' }, items: { ru: '50 г пастромы, ломтиками', en: '50 g pastrami slices', es: '50 g pastrami en lonchas', zh: '50克熏牛肉片', ar: '50 غ باسترامي شرائح' } },
+      { id: 'm8', name: { ru: 'Фарш болоньезе', en: 'Bolognese mince', es: 'Carne a la boloñesa', zh: '肉酱', ar: 'لحم مفروم بولونيز' }, items: { ru: '80 г говяжьего фарша, обжаренного с томатом и луком', en: '80 g beef mince, sautéed with tomato and onion', es: '80 g carne picada con tomate y cebolla', zh: '80克牛肉碎炒番茄洋葱', ar: '80 غ لحم بقر مفروم مع طماطم وبصل' } }
+    ],
+
+    sea: [
+      { id: 's1', name: { ru: 'Тунец', en: 'Tuna', es: 'Atún', zh: '金枪鱼', ar: 'تونة' }, items: { ru: '60 г тунца (консерв), отжатого', en: '60 g canned tuna, drained', es: '60 g atún en lata escurrido', zh: '60克金枪鱼罐头沥干', ar: '60 غ تونة معلبة مصفاة' } },
+      { id: 's2', name: { ru: 'Сёмга копчёная', en: 'Smoked salmon', es: 'Salmón ahumado', zh: '烟熏三文鱼', ar: 'سلمون مدخن' }, items: { ru: '50 г сёмги, ломтиками', en: '50 g salmon slices', es: '50 g lonchas de salmón', zh: '50克三文鱼片', ar: '50 غ شرائح سلمون' } },
+      { id: 's3', name: { ru: 'Креветки', en: 'Shrimp', es: 'Gambas', zh: '虾', ar: 'جمبري' }, items: { ru: '60 г отварных креветок (очищенных)', en: '60 g boiled peeled shrimp', es: '60 g gambas cocidas peladas', zh: '60克煮熟去壳虾', ar: '60 غ جمبري مسلوق مقشر' } },
+      { id: 's4', name: { ru: 'Крабовые палочки', en: 'Crab sticks', es: 'Surimi', zh: '蟹柳', ar: 'أعواد السلطعون' }, items: { ru: '50 г крабовых палочек, нарезанных кубиком', en: '50 g crab sticks, diced', es: '50 g surimi en cubos', zh: '50克蟹柳切丁', ar: '50 غ أعواد سلطعون مكعبات' } },
+      { id: 's5', name: { ru: 'Анчоусы', en: 'Anchovies', es: 'Anchoas', zh: '凤尾鱼', ar: 'أنشوجة' }, items: { ru: '20 г анчоусов в масле, мелко нарубленных', en: '20 g anchovies in oil, finely chopped', es: '20 g anchoas en aceite picadas', zh: '20克油浸凤尾鱼切碎', ar: '20 غ أنشوجة بالزيت مفرومة' } }
+    ],
+
+    veg: [
+      { id: 'v1', name: { ru: 'Грибы жареные', en: 'Sautéed mushrooms', es: 'Champiñones salteados', zh: '煎蘑菇', ar: 'فطر مقلي' }, items: { ru: '70 г шампиньонов, обжаренных с чесноком и тимьяном', en: '70 g mushrooms, sautéed with garlic and thyme', es: '70 g champiñones salteados con ajo y tomillo', zh: '70克蘑菇，蒜百里香炒', ar: '70 غ فطر مقلي بالثوم والزعتر' } },
+      { id: 'v2', name: { ru: 'Перец гриль', en: 'Grilled bell pepper', es: 'Pimiento a la parrilla', zh: '烤甜椒', ar: 'فلفل مشوي' }, items: { ru: '60 г болгарского перца, жареного на гриле', en: '60 g bell pepper, grilled', es: '60 g pimiento a la parrilla', zh: '60克烤甜椒', ar: '60 غ فلفل حلو مشوي' } },
+      { id: 'v3', name: { ru: 'Баклажан гриль', en: 'Grilled eggplant', es: 'Berenjena a la parrilla', zh: '烤茄子', ar: 'باذنجان مشوي' }, items: { ru: '60 г баклажана, жареного ломтиками', en: '60 g eggplant, grilled slices', es: '60 g berenjena en rodajas a la parrilla', zh: '60克烤茄子片', ar: '60 غ باذنجان شرائح مشوية' } },
+      { id: 'v4', name: { ru: 'Кабачок гриль', en: 'Grilled zucchini', es: 'Calabacín a la parrilla', zh: '烤西葫芦', ar: 'كوسا مشوية' }, items: { ru: '60 г кабачка, нарезанного кружочками и обжаренного', en: '60 g zucchini, sliced and grilled', es: '60 g calabacín en rodajas a la parrilla', zh: '60克西葫芦片烤制', ar: '60 غ كوسا شرائح مشوية' } },
+      { id: 'v5', name: { ru: 'Томаты черри', en: 'Cherry tomatoes', es: 'Tomates cherry', zh: '樱桃番茄', ar: 'طماطم كرزية' }, items: { ru: '60 г томатов черри, разрезанных пополам', en: '60 g cherry tomatoes, halved', es: '60 g tomates cherry por la mitad', zh: '60克樱桃番茄对半切', ar: '60 غ طماطم كرزية نصفين' } }
+    ],
+
+    pickle: [
+      { id: 'p1', name: { ru: 'Корнишоны', en: 'Gherkins', es: 'Pepinillos', zh: '小黄瓜', ar: 'خيار مخلل' }, items: { ru: '40 г корнишонов, нарезанных кружочками', en: '40 g gherkins, sliced', es: '40 g pepinillos en rodajas', zh: '40克小黄瓜片', ar: '40 غ خيار مخلل شرائح' } },
+      { id: 'p2', name: { ru: 'Зелёные оливки', en: 'Green olives', es: 'Aceitunas verdes', zh: '青橄榄', ar: 'زيتون أخضر' }, items: { ru: '40 г оливок без косточек, разрезанных пополам', en: '40 g pitted olives, halved', es: '40 g aceitunas deshuesadas por la mitad', zh: '40克去核青橄榄对半切', ar: '40 غ زيتون أخضر منزوع النوى نصفين' } },
+      { id: 'p3', name: { ru: 'Чёрные маслины', en: 'Black olives', es: 'Aceitunas negras', zh: '黑橄榄', ar: 'زيتون أسود' }, items: { ru: '40 г маслин, нарезанных колечками', en: '40 g black olives, sliced into rings', es: '40 g aceitunas negras en aros', zh: '40克黑橄榄切圈', ar: '40 غ زيتون أسود حلقات' } },
+      { id: 'p4', name: { ru: 'Каперсы', en: 'Capers', es: 'Alcaparras', zh: '刺山柑', ar: 'كبر' }, items: { ru: '15 г каперсов, отжатых от рассола', en: '15 g capers, drained', es: '15 g alcaparras escurridas', zh: '15克刺山柑沥干', ar: '15 غ كبر مصفى' } },
+      { id: 'p5', name: { ru: 'Маринованный перец', en: 'Pickled pepper', es: 'Pimiento en vinagre', zh: '腌甜椒', ar: 'فلفل مخلل' }, items: { ru: '50 г маринованного болгарского перца, полосками', en: '50 g pickled bell pepper, strips', es: '50 g pimiento encurtido en tiras', zh: '50克腌甜椒条', ar: '50 غ فلفل حلو مخلل شرائح' } }
+    ],
+
+    salad: [
+      { id: 'sa1', name: { ru: 'Морковь по-корейски', en: 'Korean carrot', es: 'Zanahoria coreana', zh: '韩式胡萝卜', ar: 'جزر كوري' }, items: { ru: '60 г моркови по-корейски (готовой)', en: '60 g Korean-style carrot (prepared)', es: '60 g zanahoria coreana lista', zh: '60克韩式胡萝卜丝（成品）', ar: '60 غ جزر كوري جاهز' } },
+      { id: 'sa2', name: { ru: 'Свекольный салат', en: 'Beet salad', es: 'Ensalada de remolacha', zh: '甜菜沙拉', ar: 'سلطة شمندر' }, items: { ru: '60 г варёной свеклы, тёртой, с чесноком', en: '60 g boiled beet, grated, with garlic', es: '60 g remolacha cocida rallada con ajo', zh: '60克煮甜菜丝加蒜', ar: '60 غ شمندر مسلوق مبشور بالثوم' } },
+      { id: 'sa3', name: { ru: 'Капустный салат (coleslaw)', en: 'Coleslaw', es: 'Ensalada de col', zh: '卷心菜沙拉', ar: 'سلطة الملفوف' }, items: { ru: '60 г капусты с морковью и майонезом', en: '60 g cabbage + carrot + mayo', es: '60 g repollo con zanahoria y mayonesa', zh: '60克卷心菜胡萝卜蛋黄酱', ar: '60 غ ملفوف بالجزر والمايونيز' } },
+      { id: 'sa4', name: { ru: 'Оливье', en: 'Olivier salad', es: 'Ensalada Olivier', zh: '奥利维耶沙拉', ar: 'سلطة أوليفييه' }, items: { ru: '70 г салата оливье (готового)', en: '70 g Olivier salad (ready)', es: '70 g ensalada Olivier lista', zh: '70克成品奥利维耶沙拉', ar: '70 غ سلطة أوليفييه جاهزة' } },
+      { id: 'sa5', name: { ru: 'Винегрет', en: 'Vinaigrette salad', es: 'Ensalada vinagreta', zh: '俄式甜菜沙拉', ar: 'سلطة فينيجريت' }, items: { ru: '70 г винегрета (свекла, морковь, картофель, огурец)', en: '70 g vinaigrette salad (beet, carrot, potato, pickle)', es: '70 g vinagreta (remolacha, zanahoria, patata, pepinillo)', zh: '70克俄式沙拉（甜菜/胡萝卜/土豆/腌黄瓜）', ar: '70 غ سلطة فينيجريت (شمندر، جزر، بطاطس، خيار)' } }
+    ],
+
+    bean: [
+      { id: 'b1', name: { ru: 'Красная фасоль', en: 'Red beans', es: 'Alubias rojas', zh: '红豆', ar: 'فاصوليا حمراء' }, items: { ru: '60 г консервированной красной фасоли, отжатой', en: '60 g canned red beans, drained', es: '60 g alubias rojas en lata escurridas', zh: '60克红豆罐头沥干', ar: '60 غ فاصوليا حمراء معلبة مصفاة' } },
+      { id: 'b2', name: { ru: 'Зелёный горошек', en: 'Green peas', es: 'Guisantes', zh: '青豆', ar: 'بازيلاء' }, items: { ru: '50 г зелёного горошка (консерв)', en: '50 g green peas (canned)', es: '50 g guisantes en lata', zh: '50克青豆罐头', ar: '50 غ بازيلاء معلبة' } },
+      { id: 'b3', name: { ru: 'Нут', en: 'Chickpeas', es: 'Garbanzos', zh: '鹰嘴豆', ar: 'حمّص' }, items: { ru: '60 г варёного нута, приправленного тмином', en: '60 g boiled chickpeas with cumin', es: '60 g garbanzos cocidos con comino', zh: '60克煮鹰嘴豆加孜然', ar: '60 غ حمّص مسلوق بالكمون' } },
+      { id: 'b4', name: { ru: 'Сладкая кукуруза', en: 'Sweet corn', es: 'Maíz dulce', zh: '甜玉米', ar: 'ذرة حلوة' }, items: { ru: '50 г сладкой кукурузы (консерв)', en: '50 g sweet corn (canned)', es: '50 g maíz dulce en lata', zh: '50克甜玉米罐头', ar: '50 غ ذرة حلوة معلبة' } }
+    ],
+
+    cheese: [
+      { id: 'ch1', name: { ru: 'Фета', en: 'Feta', es: 'Feta', zh: '菲达芝士', ar: 'فيتا' }, items: { ru: '50 г феты, раскрошенной', en: '50 g feta, crumbled', es: '50 g feta desmenuzado', zh: '50克菲达碎', ar: '50 غ فيتا مفتتة' } },
+      { id: 'ch2', name: { ru: 'Моцарелла', en: 'Mozzarella', es: 'Mozzarella', zh: '马苏里拉', ar: 'موزاريلا' }, items: { ru: '60 г моцареллы, разломанной на кусочки', en: '60 g mozzarella, torn', es: '60 g mozzarella en trozos', zh: '60克马苏里拉撕块', ar: '60 غ موزاريلا ممزقة' } },
+      { id: 'ch3', name: { ru: 'Козий сыр', en: 'Goat cheese', es: 'Queso de cabra', zh: '山羊奶酪', ar: 'جبن ماعز' }, items: { ru: '40 г козьего сыра, ломтиками', en: '40 g goat cheese slices', es: '40 g queso de cabra en láminas', zh: '40克山羊奶酪片', ar: '40 غ شرائح جبن ماعز' } },
+      { id: 'ch4', name: { ru: 'Бри', en: 'Brie', es: 'Brie', zh: '布里芝士', ar: 'بري' }, items: { ru: '40 г бри, ломтиками', en: '40 g brie slices', es: '40 g brie en láminas', zh: '40克布里芝士片', ar: '40 غ شرائح بري' } },
+      { id: 'ch5', name: { ru: 'Горгонзола', en: 'Gorgonzola', es: 'Gorgonzola', zh: '戈贡佐拉', ar: 'غورغونزولا' }, items: { ru: '30 г горгонзолы, покрошенной', en: '30 g crumbled gorgonzola', es: '30 g gorgonzola desmenuzado', zh: '30克戈贡佐拉碎', ar: '30 غ غورغونزولا مفتتة' } }
+    ],
+
+    extra: [
+      { id: 'e1', name: { ru: 'Руккола', en: 'Arugula', es: 'Rúcula', zh: '芝麻菜', ar: 'جرجير' }, items: { ru: '20 г рукколы — сверху горкой', en: '20 g arugula — piled on top', es: '20 g rúcula — encima', zh: '20克芝麻菜堆顶', ar: '20 غ جرجير — فوق' } },
+      { id: 'e2', name: { ru: 'Шпинат свежий', en: 'Fresh spinach', es: 'Espinaca fresca', zh: '新鲜菠菜', ar: 'سبانخ طازج' }, items: { ru: '30 г шпината листиками', en: '30 g baby spinach leaves', es: '30 g hojas de espinaca', zh: '30克菠菜叶', ar: '30 غ أوراق سبانخ' } },
+      { id: 'e3', name: { ru: 'Авокадо', en: 'Avocado', es: 'Aguacate', zh: '鳄梨', ar: 'أفوكادو' }, items: { ru: '50 г авокадо, нарезанного ломтиками', en: '50 g avocado slices', es: '50 g aguacate en láminas', zh: '50克鳄梨片', ar: '50 غ شرائح أفوكادو' } },
+      { id: 'e4', name: { ru: 'Гуакамоле', en: 'Guacamole', es: 'Guacamole', zh: '鳄梨酱', ar: 'غواكامولي' }, items: { ru: '50 г гуакамоле', en: '50 g guacamole', es: '50 g guacamole', zh: '50克鳄梨酱', ar: '50 غ غواكامولي' } },
+      { id: 'e5', name: { ru: 'Хумус', en: 'Hummus', es: 'Hummus', zh: '鹰嘴豆泥', ar: 'حمّص بالطحينة' }, items: { ru: '60 г классического хумуса', en: '60 g classic hummus', es: '60 g hummus clásico', zh: '60克经典鹰嘴豆泥', ar: '60 غ حمّص كلاسيكي' } }
+    ]
+  },
+
+  // ----- STEP 4: Sauces -----
+  sauces: [
+    { id: 'sc1', name: { ru: 'Стамбульская классика', en: 'Istanbul classic', es: 'Clásico de Estambul', zh: '伊斯坦布尔经典', ar: 'كلاسيك إسطنبول' }, items: { ru: '20 г кетчупа + 20 г майонеза', en: '20 g ketchup + 20 g mayo', es: '20 g ketchup + 20 g mayonesa', zh: '20克番茄酱 + 20克蛋黄酱', ar: '20 غ كاتشب + 20 غ مايونيز' }, howto: { ru: 'Полить зигзагом оба соуса поверх начинок — это аутентичная уличная подача стамбульских кумпирчи.', en: 'Drizzle both sauces in zigzag over fillings — the authentic street-style Istanbul serve.', es: 'Rociar ambas salsas en zigzag sobre el relleno — el estilo callejero auténtico de Estambul.', zh: '两种酱以之字形淋在配料上——正宗伊斯坦布尔街头吃法。', ar: 'اسكب الصوصين بشكل متعرج فوق الحشوة — التقديم الأصلي لشوارع إسطنبول.' } },
+    { id: 'sc2', name: { ru: 'Чесночный йогурт', en: 'Garlic yogurt', es: 'Yogur con ajo', zh: '蒜香酸奶', ar: 'زبادي بالثوم' }, items: { ru: '50 г густого йогурта, 1 зубчик чеснока, соль', en: '50 g thick yogurt, 1 garlic clove, salt', es: '50 g yogur espeso, 1 diente de ajo, sal', zh: '50克浓稠酸奶、1瓣蒜、盐', ar: '50 غ زبادي ثقيل، فص ثوم، ملح' }, howto: { ru: 'Чеснок раздавить в йогурт, посолить, оставить на 5 минут настояться. Выложить ложкой поверх начинок — даст свежесть и кислинку.', en: 'Crush garlic into yogurt, salt, let stand 5 min. Spoon over fillings — fresh and tangy.', es: 'Machacar ajo en yogur, salar, dejar 5 min. Servir sobre el relleno — fresco y ácido.', zh: '蒜压入酸奶，加盐，静置5分钟。勺浇在配料上——清新带酸。', ar: 'اهرس الثوم في الزبادي، ملّحه، اتركه 5 دقائق. اسكبه فوق الحشوة — منعش وحامض.' } },
+    { id: 'sc3', name: { ru: 'Тзадзики', en: 'Tzatziki', es: 'Tzatziki', zh: '希腊酸奶酱', ar: 'تزاتزيكي' }, items: { ru: '50 г йогурта, огурец тёртый, чеснок, укроп', en: '50 g yogurt, grated cucumber, garlic, dill', es: '50 g yogur, pepino rallado, ajo, eneldo', zh: '50克酸奶、黄瓜丝、蒜、莳萝', ar: '50 غ زبادي، خيار مبشور، ثوم، شبت' }, howto: { ru: 'Огурец натереть, отжать. Смешать с йогуртом, чесноком, рубленым укропом. Посолить. Охладить 10 минут. Греческая классика — освежает.', en: 'Grate and squeeze cucumber. Mix with yogurt, garlic, chopped dill. Salt. Chill 10 min. Greek classic — refreshing.', es: 'Rallar y escurrir pepino. Mezclar con yogur, ajo, eneldo. Sal. Enfriar 10 min. Clásico griego.', zh: '黄瓜刨丝挤干。拌酸奶、蒜、莳萝末。加盐。冷藏10分钟。希腊经典——清爽。', ar: 'ابشر الخيار واعصره. اخلطه مع الزبادي، الثوم، الشبت المفروم. ملّح. برّد 10 دقائق.' } },
+    { id: 'sc4', name: { ru: 'Тартар', en: 'Tartar sauce', es: 'Salsa tártara', zh: '塔塔酱', ar: 'صلصة تارتار' }, items: { ru: '40 г майонеза, корнишоны рубленые, каперсы, петрушка', en: '40 g mayo, chopped gherkins, capers, parsley', es: '40 g mayonesa, pepinillos, alcaparras, perejil', zh: '40克蛋黄酱、小黄瓜碎、刺山柑、欧芹', ar: '40 غ مايونيز، خيار مخلل مفروم، كبر، بقدونس' }, howto: { ru: 'Корнишоны и каперсы мелко порубить, добавить к майонезу. Вмешать рубленую петрушку. Идеально к рыбным начинкам (тунец, сёмга, креветки).', en: 'Finely chop gherkins and capers, fold into mayo. Stir in chopped parsley. Perfect with fish fillings.', es: 'Picar pepinillos y alcaparras, mezclar con mayonesa. Añadir perejil. Ideal con pescado.', zh: '小黄瓜刺山柑切碎拌入蛋黄酱。加欧芹碎。配鱼类馅料完美。', ar: 'افرم الخيار المخلل والكبر، اخلطها مع المايونيز. أضف البقدونس. مثالي مع حشوات السمك.' } },
+    { id: 'sc5', name: { ru: 'Сырный соус', en: 'Cheese sauce', es: 'Salsa de queso', zh: '芝士酱', ar: 'صلصة الجبن' }, items: { ru: '40 г сливок, 40 г тёртого сыра, щепотка мускатного ореха', en: '40 g cream, 40 g grated cheese, pinch of nutmeg', es: '40 g nata, 40 g queso rallado, pizca de nuez moscada', zh: '40克奶油、40克奶酪丝、少许肉豆蔻', ar: '40 غ كريمة، 40 غ جبن مبشور، رشة جوزة الطيب' }, howto: { ru: 'Сливки нагреть на слабом огне, растопить в них сыр, помешивая. Добавить мускатный орех. Полить горячей струйкой. Выбирать кашар, чеддер или эмменталь.', en: 'Heat cream on low, melt cheese in it, stirring. Add nutmeg. Drizzle hot. Use kashar, cheddar or emmental.', es: 'Calentar nata a fuego bajo, derretir queso. Añadir nuez moscada. Verter caliente. Usar kashar, cheddar o emmental.', zh: '奶油小火加热融化奶酪，搅拌。加肉豆蔻。趁热淋浇。用卡沙尔、切达或瑞士奶酪。', ar: 'سخّن الكريمة على نار هادئة، أذب الجبن فيها مع التحريك. أضف جوزة الطيب. اسكبها ساخنة.' } },
+    { id: 'sc6', name: { ru: 'BBQ', en: 'BBQ', es: 'BBQ', zh: 'BBQ烧烤酱', ar: 'باربكيو' }, items: { ru: '40 г соуса BBQ', en: '40 g BBQ sauce', es: '40 g salsa BBQ', zh: '40克BBQ酱', ar: '40 غ صلصة باربكيو' }, howto: { ru: 'Полить поверх начинок — особенно хорош с курицей, беконом, кебабом. Сладковато-копчёный профиль.', en: 'Drizzle over fillings — great with chicken, bacon, kebab. Sweet-smoky profile.', es: 'Rociar sobre el relleno — ideal con pollo, tocino, kebab.', zh: '淋在配料上——搭配鸡肉、培根、烤肉极佳。', ar: 'اسكبها فوق الحشوة — مثالية مع الدجاج، اللحم المقدد، الكباب.' } },
+    { id: 'sc7', name: { ru: 'Медово-горчичный', en: 'Honey mustard', es: 'Miel y mostaza', zh: '蜂蜜芥末', ar: 'عسل وخردل' }, items: { ru: '20 г мёда, 20 г дижонской горчицы, 10 г оливкового масла', en: '20 g honey, 20 g Dijon mustard, 10 g olive oil', es: '20 g miel, 20 g mostaza Dijon, 10 g aceite', zh: '20克蜂蜜、20克第戎芥末、10克橄榄油', ar: '20 غ عسل، 20 غ خردل ديجون، 10 غ زيت زيتون' }, howto: { ru: 'Просто размешать все ингредиенты вилкой до однородности. Полить тонкой струйкой. Идеально с курицей и беконом.', en: 'Simply whisk ingredients together until smooth. Drizzle in thin stream. Perfect with chicken and bacon.', es: 'Batir todo hasta suavizar. Verter en hilo fino.', zh: '用叉子搅匀。细流淋浇。', ar: 'اخفق المكونات معاً حتى تتجانس. اسكبها بخيط رفيع.' } },
+    { id: 'sc8', name: { ru: 'Табаско', en: 'Tabasco', es: 'Tabasco', zh: '塔巴斯科', ar: 'تاباسكو' }, items: { ru: '5-10 мл соуса табаско', en: '5-10 ml tabasco', es: '5-10 ml tabasco', zh: '5-10毫升塔巴斯科', ar: '5-10 مل تاباسكو' }, howto: { ru: 'Пара-тройка капель для острого удара. Ни в коем случае не лить щедро — это концентрат.', en: 'Few drops for a spicy kick. Never pour generously — it\'s concentrated.', es: 'Unas gotas para un toque picante. Nunca verter generosamente.', zh: '几滴加辣。绝不多倒——浓缩酱。', ar: 'بضع قطرات للحار. لا تسكبها بكثرة — مركّزة.' } },
+    { id: 'sc9', name: { ru: 'Харисса', en: 'Harissa', es: 'Harissa', zh: '哈里萨辣酱', ar: 'هريسة' }, items: { ru: '25 г хариссы (тунисская острая паста)', en: '25 g harissa (Tunisian hot paste)', es: '25 g harissa (pasta picante tunecina)', zh: '25克哈里萨（突尼斯辣酱）', ar: '25 غ هريسة تونسية' }, howto: { ru: 'Выложить каплями поверх начинок. Острая паста с ароматом копчёной паприки и тмина. Хорошо сочетается с нутом, кебабом, бараниной.', en: 'Dollop over fillings. Spicy paste with smoked paprika and cumin aroma. Great with chickpeas, kebab, lamb.', es: 'Poner en gotas sobre el relleno. Pasta picante ahumada con comino.', zh: '小勺放配料上。烟熏红椒孜然辣酱。配鹰嘴豆、烤肉、羊肉。', ar: 'ضعها نقاطاً فوق الحشوة. معجون حار بنكهة البابريكا المدخنة والكمون.' } },
+    { id: 'sc10', name: { ru: 'Аджика', en: 'Adjika', es: 'Adjika', zh: '阿吉卡辣酱', ar: 'أدجيكا' }, items: { ru: '25 г аджики (грузинская острая приправа)', en: '25 g adjika (Georgian hot paste)', es: '25 g adjika', zh: '25克阿吉卡', ar: '25 غ أدجيكا' }, howto: { ru: 'Выложить ложкой — острая паста из красного перца с кориандром, чесноком, грецкими орехами. Резче хариссы, ближе к восточно-европейскому профилю.', en: 'Spoon on — hot red pepper paste with coriander, garlic, walnuts. Sharper than harissa.', es: 'Servir con cuchara — pasta picante con cilantro, ajo y nueces.', zh: '勺浇——红椒胡荽蒜核桃辣酱，比哈里萨更烈。', ar: 'ضعها بالملعقة — معجون فلفل حار بالكزبرة والثوم والجوز.' } },
+    { id: 'sc11', name: { ru: 'Песто', en: 'Pesto', es: 'Pesto', zh: '青酱', ar: 'بيستو' }, items: { ru: '30 г песто (базилик, кедровые орехи, пармезан, оливковое масло)', en: '30 g pesto (basil, pine nuts, parmesan, olive oil)', es: '30 g pesto', zh: '30克青酱', ar: '30 غ بيستو' }, howto: { ru: 'Полить каплями или струйкой. Идеально с моцареллой, томатами черри, грибами — итальянское направление кумпира.', en: 'Drizzle in drops or stream. Perfect with mozzarella, cherry tomatoes, mushrooms — Italian kumpir direction.', es: 'Rociar. Ideal con mozzarella, tomates cherry, champiñones.', zh: '淋浇。配马苏里拉、樱桃番茄、蘑菇——意式方向。', ar: 'اسكبها. مثالية مع الموزاريلا، الطماطم الكرزية، الفطر.' } },
+    { id: 'sc12', name: { ru: 'Чимичурри', en: 'Chimichurri', es: 'Chimichurri', zh: '阿根廷青酱', ar: 'تشيميتشوري' }, items: { ru: '30 г чимичурри (петрушка, чеснок, уксус, масло, чили)', en: '30 g chimichurri (parsley, garlic, vinegar, oil, chili)', es: '30 g chimichurri', zh: '30克阿根廷青酱', ar: '30 غ تشيميتشوري' }, howto: { ru: 'Петрушку, чеснок, чили мелко порубить, залить уксусом и оливковым маслом, посолить. Дать настояться 15 минут. Отлично к мясу (кебаб, пастрома).', en: 'Finely chop parsley, garlic, chili, cover with vinegar and oil, salt. Rest 15 min. Great with meat.', es: 'Picar perejil, ajo, chile, cubrir con vinagre y aceite, sal. Reposar 15 min.', zh: '欧芹蒜辣椒切碎，加醋和油，加盐。静置15分钟。配肉极佳。', ar: 'افرم البقدونس والثوم والفلفل الحار، غطّها بالخل والزيت، ملّح. اترك 15 دقيقة.' } },
+    { id: 'sc13', name: { ru: 'Тахини-соус', en: 'Tahini sauce', es: 'Salsa de tahini', zh: '芝麻酱', ar: 'صلصة طحينة' }, items: { ru: '30 г тахини, 15 мл лимонного сока, чеснок, вода', en: '30 g tahini, 15 ml lemon juice, garlic, water', es: '30 g tahini, 15 ml jugo de limón, ajo, agua', zh: '30克芝麻酱、15毫升柠檬汁、蒜、水', ar: '30 غ طحينة، 15 مل عصير ليمون، ثوم، ماء' }, howto: { ru: 'Тахини смешать с лимонным соком и давленым чесноком — станет густой массой. Разбавить холодной водой до текучей консистенции. Идеально к нуту, хумусу, овощам гриль.', en: 'Mix tahini with lemon juice and crushed garlic — it will thicken. Thin with cold water to pourable. Perfect with chickpeas, hummus, grilled veg.', es: 'Mezclar tahini con limón y ajo — espesará. Aclarar con agua fría.', zh: '芝麻酱加柠檬汁压蒜——会变稠。加冷水调稀。', ar: 'اخلط الطحينة مع عصير الليمون والثوم المهروس — ستثخن. خففها بالماء البارد.' } },
+    { id: 'sc14', name: { ru: 'Сливочный с укропом', en: 'Creamy dill', es: 'Crema con eneldo', zh: '莳萝奶油酱', ar: 'كريمة بالشبت' }, items: { ru: '40 г сметаны, укроп рубленый, соль, лимон', en: '40 g sour cream, chopped dill, salt, lemon', es: '40 g crema agria, eneldo, sal, limón', zh: '40克酸奶油、莳萝碎、盐、柠檬', ar: '40 غ كريمة حامضة، شبت مفروم، ملح، ليمون' }, howto: { ru: 'Сметану смешать с мелко рубленым укропом, щепоткой соли и несколькими каплями лимонного сока. Лёгкий, свежий — отлично к сёмге, креветкам, картошке с зеленью.', en: 'Mix sour cream with finely chopped dill, pinch of salt, drops of lemon. Light, fresh — perfect with salmon, shrimp, herb potato.', es: 'Mezclar crema agria con eneldo, sal, gotas de limón.', zh: '酸奶油拌莳萝、盐、柠檬汁。清淡爽口，配三文鱼、虾、香草土豆极佳。', ar: 'اخلط الكريمة الحامضة مع الشبت المفروم وقليل من الملح وقطرات الليمون.' } },
+    { id: 'sc15', name: { ru: 'Терияки', en: 'Teriyaki', es: 'Teriyaki', zh: '照烧', ar: 'تيرياكي' }, items: { ru: '30 г соуса терияки', en: '30 g teriyaki sauce', es: '30 g salsa teriyaki', zh: '30克照烧酱', ar: '30 غ صلصة تيرياكي' }, howto: { ru: 'Полить струйкой. Сладко-солёный азиатский профиль — хорош с курицей, грибами, лососем. Даёт "фьюжн"-направление кумпиру.', en: 'Drizzle. Sweet-salty Asian profile — great with chicken, mushrooms, salmon. Fusion direction.', es: 'Rociar. Perfil asiático dulce-salado.', zh: '淋浇。亚洲甜咸风味——配鸡、蘑菇、三文鱼。', ar: 'اسكبها. نكهة آسيوية حلوة-مالحة — مع الدجاج، الفطر، السلمون.' } }
+  ],
+
+  // ----- STEP 5: Finishing touches -----
+  finishes: [
+    { id: 'f1', name: { ru: 'Пармезан тёртый', en: 'Grated parmesan', es: 'Parmesano rallado', zh: '帕玛森碎', ar: 'بارميزان مبشور' }, items: { ru: '15 г пармезана', en: '15 g parmesan', es: '15 g parmesano', zh: '15克帕玛森', ar: '15 غ بارميزان' }, howto: { ru: 'Натереть на мелкой тёрке поверх — тонкая сырная стружка сразу начнёт подтаивать от тепла.', en: 'Finely grate on top — shavings melt gently from the heat.', es: 'Rallar fino encima — las virutas se funden con el calor.', zh: '细刨撒顶——余温使其微融。', ar: 'ابشره ناعماً فوق — تذوب القشور من الحرارة.' } },
+    { id: 'f2', name: { ru: 'Кашар тёртый', en: 'Grated kashar', es: 'Kashar rallado', zh: '卡沙尔碎', ar: 'قشقوان مبشور' }, items: { ru: '20 г кашара', en: '20 g kashar', es: '20 g kashar', zh: '20克卡沙尔', ar: '20 غ قشقوان' }, howto: { ru: 'Натереть крупной стружкой сверху. Сыр подтает, создавая тянущуюся сырную шапку — классика стамбульских кумпирчи.', en: 'Coarsely grate on top. Cheese melts into stretchy cap — Istanbul kumpir classic.', es: 'Rallar grueso encima. Se funde creando una capa elástica.', zh: '粗刨撒顶。融化成拉丝芝士帽——伊斯坦布尔经典。', ar: 'ابشره خشناً فوق. يذوب ليشكّل غطاء مطاطياً — كلاسيك إسطنبول.' } },
+    { id: 'f3', name: { ru: 'Зелёный лук', en: 'Green onion', es: 'Cebolla verde', zh: '葱花', ar: 'بصل أخضر' }, items: { ru: '10 г зелёного лука, тонко нарезанного', en: '10 g thinly sliced green onion', es: '10 g cebolla verde en rodajas finas', zh: '10克葱花', ar: '10 غ بصل أخضر شرائح رقيقة' }, howto: { ru: 'Тонко нарезать по диагонали и рассыпать сверху — свежая зелёная нота, хруст, цвет.', en: 'Thinly slice diagonally and scatter on top — fresh green note, crunch, color.', es: 'Cortar fino en diagonal y espolvorear.', zh: '斜切细丝撒顶——清新葱味、爽脆、色彩。', ar: 'قطّعه مائلاً رفيعاً ورشّه فوق.' } },
+    { id: 'f4', name: { ru: 'Петрушка + укроп', en: 'Parsley + dill', es: 'Perejil + eneldo', zh: '欧芹+莳萝', ar: 'بقدونس + شبت' }, items: { ru: '10 г смеси зелени, мелко рубленой', en: '10 g mixed herbs, finely chopped', es: '10 g hierbas picadas', zh: '10克香草碎', ar: '10 غ أعشاب مفرومة' }, howto: { ru: 'Мелко нарубить, рассыпать горкой поверх соуса — классика к мясу и рыбе.', en: 'Finely chop, scatter over sauce — classic with meat and fish.', es: 'Picar fino, esparcir sobre la salsa.', zh: '切碎撒酱上——配肉鱼经典。', ar: 'افرمها ناعماً، رشّها فوق الصوص.' } },
+    { id: 'f5', name: { ru: 'Чили-хлопья', en: 'Chili flakes', es: 'Copos de chile', zh: '辣椒片', ar: 'رقائق فلفل حار' }, items: { ru: '2 г чили-хлопьев', en: '2 g chili flakes', es: '2 g copos de chile', zh: '2克辣椒片', ar: '2 غ رقائق فلفل حار' }, howto: { ru: 'Щепотка сверху — острый акцент. Турецкая версия — pul biber, слаще и мягче европейской.', en: 'Pinch on top — spicy accent. Turkish version — pul biber, milder than European.', es: 'Una pizca — toque picante.', zh: '少许撒顶——辣味点缀。土耳其版pul biber较温和。', ar: 'رشة فوق — لمسة حارة. النسخة التركية بول بيبر أخف.' } },
+    { id: 'f6', name: { ru: 'Кунжут', en: 'Sesame', es: 'Sésamo', zh: '芝麻', ar: 'سمسم' }, items: { ru: '5 г белого или чёрного кунжута', en: '5 g white or black sesame', es: '5 g sésamo blanco o negro', zh: '5克白或黑芝麻', ar: '5 غ سمسم أبيض أو أسود' }, howto: { ru: 'Подсушить на сухой сковороде 1-2 минуты до лёгкой золотистости. Рассыпать сверху — ореховый аромат и точечный хруст.', en: 'Toast in dry pan 1-2 min until light golden. Scatter on top — nutty aroma and crunchy points.', es: 'Tostar en sartén seca 1-2 min hasta dorar. Espolvorear.', zh: '干锅焙1-2分钟微金。撒顶——坚果香和点缀脆感。', ar: 'حمّصه في مقلاة جافة 1-2 دقيقة حتى يذهب. رشّه فوق.' } },
+    { id: 'f7', name: { ru: 'Зёрна граната', en: 'Pomegranate seeds', es: 'Granada', zh: '石榴籽', ar: 'حبوب الرمان' }, items: { ru: '20 г зёрен граната', en: '20 g pomegranate seeds', es: '20 g granada', zh: '20克石榴籽', ar: '20 غ حبوب رمان' }, howto: { ru: 'Посыпать горкой сверху — свежая кисло-сладкая нота, яркий рубиновый цвет. Отлично с козьим сыром, бараниной, хумусом.', en: 'Pile on top — fresh sweet-tart note, ruby color. Great with goat cheese, lamb, hummus.', es: 'Apilar encima — nota fresca agridulce, color rubí.', zh: '堆顶——清新甜酸，宝石红色。配山羊奶酪、羊肉、鹰嘴豆泥极佳。', ar: 'كوّمها فوق — نكهة حلوة حامضة منعشة، لون ياقوتي.' } },
+    { id: 'f8', name: { ru: 'Жареный лук', en: 'Crispy onion', es: 'Cebolla frita', zh: '脆洋葱', ar: 'بصل مقلي' }, items: { ru: '15 г обжаренного до хруста лука', en: '15 g crispy fried onion', es: '15 g cebolla frita crujiente', zh: '15克脆炸洋葱', ar: '15 غ بصل مقلي مقرمش' }, howto: { ru: 'Лук тонко нарезать полукольцами, обвалять в муке, обжарить до золотисто-хрустящего состояния. Откинуть на бумажное полотенце. Посыпать сверху — даёт мощный хруст и сладковатый оттенок.', en: 'Thinly slice onion into half-rings, coat in flour, fry until golden crispy. Drain on paper towel. Scatter on top — mighty crunch and sweet edge.', es: 'Cortar cebolla en medias lunas, enharinar, freír hasta dorar. Escurrir.', zh: '洋葱切半圈，裹面粉，炸至金黄脆。沥油撒顶——爽脆带甜。', ar: 'قطّع البصل حلقات نصفية، غلّفه بالدقيق، اقله حتى يذهب ويقرمش. صفّه على ورق.' } },
+    { id: 'f9', name: { ru: 'Чесночные чипсы', en: 'Garlic chips', es: 'Chips de ajo', zh: '蒜片', ar: 'شرائح ثوم مقلية' }, items: { ru: '10 г чесночных чипсов (обжаренных ломтиков)', en: '10 g garlic chips (fried slices)', es: '10 g chips de ajo fritos', zh: '10克蒜片油炸', ar: '10 غ شرائح ثوم مقلية' }, howto: { ru: 'Чеснок тонко нарезать, обжарить в небольшом количестве масла до светло-золотистого цвета (не пережечь — будет горчить!). Откинуть на бумагу. Посыпать сверху.', en: 'Thinly slice garlic, fry in small amount of oil until light golden (don\'t overcook — turns bitter!). Drain on paper. Scatter on top.', es: 'Laminar ajo, freír en poco aceite hasta dorar claro.', zh: '蒜切薄片，少油炸至浅金（勿焦苦！）。沥纸上。撒顶。', ar: 'قطّع الثوم رفيعاً، اقله في قليل من الزيت حتى يذهب فاتحاً (لا تحرقه — سيصبح مراً!).' } },
+    { id: 'f10', name: { ru: 'Чёрный перец свежемолотый', en: 'Fresh black pepper', es: 'Pimienta negra recién molida', zh: '现磨黑胡椒', ar: 'فلفل أسود مطحون طازجاً' }, items: { ru: '1 г свежемолотого перца', en: '1 g freshly ground pepper', es: '1 g pimienta molida', zh: '1克现磨胡椒', ar: '1 غ فلفل مطحون طازج' }, howto: { ru: 'Несколько оборотов мельницы поверх блюда перед подачей. Свежемолотый даёт яркий аромат, которого нет у готового порошка.', en: 'A few mill twists over the dish before serving. Fresh-ground gives aroma that pre-ground lacks.', es: 'Unas vueltas de molinillo sobre el plato.', zh: '上桌前研磨几圈。现磨香气比预磨粉浓郁。', ar: 'عدة لفات من المطحنة فوق الطبق قبل التقديم.' } }
+  ],
+
+  // ----- Filling category tabs -----
+  fillingCategories: [
+    { id: 'meat',   name: { ru: 'Мясные',    en: 'Meat',       es: 'Carnes',     zh: '肉类',   ar: 'لحوم' } },
+    { id: 'sea',    name: { ru: 'Рыбные',    en: 'Seafood',    es: 'Mariscos',   zh: '海鲜',   ar: 'مأكولات بحرية' } },
+    { id: 'veg',    name: { ru: 'Овощи',     en: 'Grilled veg', es: 'Verduras',   zh: '烤蔬菜', ar: 'خضار مشوية' } },
+    { id: 'pickle', name: { ru: 'Маринады',  en: 'Pickles',    es: 'Encurtidos', zh: '腌渍',   ar: 'مخللات' } },
+    { id: 'salad',  name: { ru: 'Салаты',    en: 'Salads',     es: 'Ensaladas',  zh: '沙拉',   ar: 'سلطات' } },
+    { id: 'bean',   name: { ru: 'Бобовые',   en: 'Beans',      es: 'Legumbres',  zh: '豆类',   ar: 'بقوليات' } },
+    { id: 'cheese', name: { ru: 'Сыры',      en: 'Cheeses',    es: 'Quesos',     zh: '奶酪',   ar: 'أجبان' } },
+    { id: 'extra',  name: { ru: 'Зелень+',   en: 'Greens+',    es: 'Verde+',     zh: '叶菜+',  ar: 'خضرة+' } }
+  ],
+
+  // ----- STRIP configs (фото-полоски) -----
+  // Пустые пока — файлы в strips/ добавим потом. Отсутствующий файл даст fallback-градиент.
+  strips: {
+    potatoes: [ { file: 'strips/potato-1.png', count: 5 } ],
+    cheeseBases: [ { file: 'strips/cheesebase-1.png', count: 5 }, { file: 'strips/cheesebase-2.png', count: 2 } ],
+    fillings: {
+      meat:   [ { file: 'strips/meat-1.png', count: 5 }, { file: 'strips/meat-2.png', count: 3 } ],
+      sea:    [ { file: 'strips/sea-1.png', count: 5 } ],
+      veg:    [ { file: 'strips/veg-1.png', count: 5 } ],
+      pickle: [ { file: 'strips/pickle-1.png', count: 5 } ],
+      salad:  [ { file: 'strips/salad-1.png', count: 5 } ],
+      bean:   [ { file: 'strips/bean-1.png', count: 4 } ],
+      cheese: [ { file: 'strips/cheese-1.png', count: 5 } ],
+      extra:  [ { file: 'strips/extra-1.png', count: 5 } ]
+    },
+    sauces:   [ { file: 'strips/sauce-1.png', count: 5 }, { file: 'strips/sauce-2.png', count: 5 }, { file: 'strips/sauce-3.png', count: 5 } ],
+    finishes: [ { file: 'strips/finish-1.png', count: 5 }, { file: 'strips/finish-2.png', count: 5 } ]
+  },
+
+  // ----- Base assembly instructions (для результата) -----
+  instructions: {
+    ru: [
+      'Разогрейте духовку (или микроволновку+гриль, если у вас экспресс-вариант) по инструкции для выбранного типа картофеля.',
+      'Пока печётся картофель, подготовьте все начинки: мясные обжарьте, овощи нарежьте, салаты достаньте из холодильника.',
+      'Горячий картофель разрежьте крест-накрест, сожмите бока — мякоть поднимется. Внутрь сразу положите сырно-масляную основу.',
+      'Быстро разомните вилкой — масло и сыр должны расплавиться и смешаться с мякотью в кремовую массу.',
+      'Разложите выбранные начинки секторами поверх мякоти — каждую на свою четверть.',
+      'Полейте соусами — зигзагом или каплями. Классика Стамбула — кетчуп+майонез, но выбор за вами.',
+      'Посыпьте финишем — зелень, сыр, чили, гранат, жареный лук. Подавайте сразу, пока кумпир горячий.'
+    ],
+    en: [
+      'Preheat oven (or microwave+grill for express) per the chosen potato instruction.',
+      'While potato bakes, prep all fillings: sauté meats, slice veg, bring salads out of fridge.',
+      'Cut hot potato crosswise, squeeze sides — flesh rises. Add cheese-butter base inside immediately.',
+      'Quickly mash with fork — butter and cheese must melt and blend with flesh into creamy mass.',
+      'Arrange fillings in sectors over the flesh — each on its own quarter.',
+      'Drizzle with sauces — in zigzag or dollops. Istanbul classic is ketchup+mayo, but it\'s your call.',
+      'Finish with toppings — herbs, cheese, chili, pomegranate, crispy onion. Serve immediately while kumpir is hot.'
+    ],
+    es: [
+      'Precalentar horno (o microondas+grill para el exprés) según la instrucción de la patata elegida.',
+      'Mientras se hornea, preparar los rellenos: saltear carnes, cortar verduras, sacar ensaladas del frigo.',
+      'Cortar la patata caliente en cruz, apretar los lados — la pulpa sube. Meter la base de queso y mantequilla.',
+      'Aplastar rápido con tenedor — deben derretirse y mezclarse con la pulpa en masa cremosa.',
+      'Colocar los rellenos en sectores sobre la pulpa — cada uno en su cuarto.',
+      'Rociar con las salsas — en zigzag o gotas. Clásico de Estambul: ketchup+mayonesa.',
+      'Terminar con el toque final — hierbas, queso, chile, granada, cebolla frita. Servir inmediatamente.'
+    ],
+    zh: [
+      '按所选土豆类型的说明预热烤箱（或微波+烤架，若选择快速方式）。',
+      '烤土豆时准备配料：煎肉、切菜、从冰箱取出沙拉。',
+      '热土豆十字切开，挤压两侧——果肉隆起。立即放入奶酪黄油基底。',
+      '快速用叉子压——黄油和奶酪必须融化并与果肉混合成奶油状。',
+      '将配料分区放在果肉上——每种一个小区域。',
+      '淋酱——之字形或点状。伊斯坦布尔经典是番茄酱+蛋黄酱。',
+      '撒上最后点缀——香草、奶酪、辣椒、石榴、脆洋葱。趁热立即上桌。'
+    ],
+    ar: [
+      'سخّن الفرن (أو الميكروويف + الشواية للسريع) حسب تعليمات نوع البطاطس المختار.',
+      'أثناء الخبز، حضّر كل الحشوات: اقل اللحوم، قطّع الخضار، أخرج السلطات من الثلاجة.',
+      'اقطع البطاطس الساخنة بشكل صليب، اضغط الجوانب — يرتفع اللب. ضع قاعدة الجبن والزبدة فوراً بالداخل.',
+      'اهرسها بسرعة بالشوكة — يجب أن تذوب الزبدة والجبن وتمتزج مع اللب كريمياً.',
+      'رتّب الحشوات في قطاعات فوق اللب — كل واحدة في ربع.',
+      'اسكب الصوصات — بشكل متعرج أو نقاط. الكلاسيك الإسطنبولي: كاتشب + مايونيز.',
+      'انهِ بالتزيين — أعشاب، جبن، فلفل حار، رمان، بصل مقرمش. قدّمها فوراً ساخنة.'
+    ]
+  },
+
+  // ----- I18N -----
+  i18n: {
+    ru: {
+      header_title: 'Конструктор кумпиров',
+      restart: 'Начать заново',
+      slogan: 'Стамбульский уличный хит — твоя версия за 5 кликов',
+      step_potato: 'Картофель', step_cheesebase: 'База', step_filling: 'Начинка', step_sauce: 'Соус', step_finish: 'Финиш', step_result: 'Рецепт',
+      choose_potato: 'Выберите картофель', choose_potato_desc: 'Тип клубня и способ запекания — основа кумпира',
+      choose_cheesebase: 'Сырно-масляная основа', choose_cheesebase_desc: 'Что разминается с мякотью внутри картофеля',
+      choose_filling: 'Выберите начинку', choose_filling_desc: 'Множественный выбор — граммовки поделятся на все',
+      choose_sauce: 'Выберите соус', choose_sauce_desc: 'Льём щедро зигзагом по всей поверхности',
+      choose_finish: 'Финиш и посыпка', choose_finish_desc: 'То, что идёт сверху после соусов — цвет, хруст, аромат',
+      mix_hint: 'Смешивайте — граммовки пересчитаются автоматически',
+      sauce_hint: 'Можно выбрать несколько — классика стамбула это кетчуп+майонез',
+      potato_hint: 'Можно выбрать несколько — получите рецепт на каждый',
+      cheesebase_hint: 'Можно выбрать несколько — смешайте разные базы',
+      finish_hint: 'Можно выбрать несколько — или пропустить этот шаг',
+      next: 'Далее', back: 'Назад', done: 'Готово!', new_kumpir: 'Собрать новый кумпир',
+      print: 'Распечатать рецепт',
+      result_title: 'Ваш кумпир готов!', result_subtitle: 'ваша авторская сборка',
+      potato_section: 'Картофель', potato_howto: 'Как запечь',
+      cheesebase_section: 'Сырно-масляная основа', cheesebase_howto: 'Как размять',
+      filling_section: 'Начинка', filling_howto: 'Подготовка',
+      sauce_section: 'Соус', sauce_howto: 'Как приготовить',
+      finish_section: 'Финиш', finish_howto: 'Как подать',
+      instructions_title: 'Общая сборка кумпира',
+      selected_count: 'Выбрано',
+      take_exactly: 'указанная граммовка — с учётом деления на все выбранные начинки',
+      my_kumpir: 'Мой кумпир'
+    },
+    en: {
+      header_title: 'Kumpir constructor',
+      restart: 'Start over',
+      slogan: 'Istanbul street hit — your version in 5 clicks',
+      step_potato: 'Potato', step_cheesebase: 'Base', step_filling: 'Filling', step_sauce: 'Sauce', step_finish: 'Finish', step_result: 'Recipe',
+      choose_potato: 'Choose potato', choose_potato_desc: 'Type and baking method — the kumpir\'s foundation',
+      choose_cheesebase: 'Cheese-butter base', choose_cheesebase_desc: 'What gets mashed into the flesh inside',
+      choose_filling: 'Choose fillings', choose_filling_desc: 'Multi-select — grams split across all fillings',
+      choose_sauce: 'Choose sauce', choose_sauce_desc: 'Drizzle generously in zigzag',
+      choose_finish: 'Finish & topping', choose_finish_desc: 'Goes on top of sauces — color, crunch, aroma',
+      mix_hint: 'Mix them — grams recalc automatically',
+      sauce_hint: 'Multi-select possible — Istanbul classic is ketchup+mayo',
+      potato_hint: 'Multi-select — you\'ll get a recipe for each',
+      cheesebase_hint: 'Multi-select — blend different bases',
+      finish_hint: 'Multi-select — or skip this step',
+      next: 'Next', back: 'Back', done: 'Done!', new_kumpir: 'Build new kumpir',
+      print: 'Print recipe',
+      result_title: 'Your kumpir is ready!', result_subtitle: 'your signature build',
+      potato_section: 'Potato', potato_howto: 'How to bake',
+      cheesebase_section: 'Cheese-butter base', cheesebase_howto: 'How to mash',
+      filling_section: 'Filling', filling_howto: 'Prep',
+      sauce_section: 'Sauce', sauce_howto: 'How to make',
+      finish_section: 'Finish', finish_howto: 'How to serve',
+      instructions_title: 'Overall kumpir assembly',
+      selected_count: 'Selected',
+      take_exactly: 'weight shown — divided across all selected fillings',
+      my_kumpir: 'My Kumpir'
+    },
+    es: {
+      header_title: 'Constructor de kumpir',
+      restart: 'Reiniciar',
+      slogan: 'Éxito callejero de Estambul — tu versión en 5 clics',
+      step_potato: 'Patata', step_cheesebase: 'Base', step_filling: 'Relleno', step_sauce: 'Salsa', step_finish: 'Toque', step_result: 'Receta',
+      choose_potato: 'Elige la patata', choose_potato_desc: 'Tipo y método de horneado — la base del kumpir',
+      choose_cheesebase: 'Base de queso y mantequilla', choose_cheesebase_desc: 'Lo que se aplasta con la pulpa',
+      choose_filling: 'Elige los rellenos', choose_filling_desc: 'Selección múltiple — los gramos se dividen',
+      choose_sauce: 'Elige salsa', choose_sauce_desc: 'Rociar generosamente en zigzag',
+      choose_finish: 'Toque final', choose_finish_desc: 'Va sobre las salsas — color, crujido, aroma',
+      mix_hint: 'Mezcla — los gramos se recalculan automáticamente',
+      sauce_hint: 'Selección múltiple posible — el clásico de Estambul es ketchup+mayonesa',
+      potato_hint: 'Selección múltiple — tendrás receta para cada una',
+      cheesebase_hint: 'Selección múltiple — combina varias bases',
+      finish_hint: 'Selección múltiple — o puedes saltarte este paso',
+      next: 'Siguiente', back: 'Atrás', done: '¡Listo!', new_kumpir: 'Construir nuevo kumpir',
+      print: 'Imprimir receta',
+      result_title: '¡Tu kumpir está listo!', result_subtitle: 'tu creación personal',
+      potato_section: 'Patata', potato_howto: 'Cómo hornear',
+      cheesebase_section: 'Base de queso y mantequilla', cheesebase_howto: 'Cómo aplastar',
+      filling_section: 'Relleno', filling_howto: 'Preparación',
+      sauce_section: 'Salsa', sauce_howto: 'Cómo hacer',
+      finish_section: 'Toque final', finish_howto: 'Cómo servir',
+      instructions_title: 'Montaje general del kumpir',
+      selected_count: 'Seleccionado',
+      take_exactly: 'peso indicado — dividido entre todos los rellenos seleccionados',
+      my_kumpir: 'Mi Kumpir'
+    },
+    zh: {
+      header_title: '库姆皮尔构建器',
+      restart: '重新开始',
+      slogan: '伊斯坦布尔街头热品——5次点击打造你的版本',
+      step_potato: '土豆', step_cheesebase: '基底', step_filling: '馅料', step_sauce: '酱汁', step_finish: '点缀', step_result: '食谱',
+      choose_potato: '选择土豆', choose_potato_desc: '类型与烘烤方式——库姆皮尔的基础',
+      choose_cheesebase: '奶酪黄油基底', choose_cheesebase_desc: '与果肉一起压入内部',
+      choose_filling: '选择馅料', choose_filling_desc: '多选——克数自动分配',
+      choose_sauce: '选择酱汁', choose_sauce_desc: '之字形慷慨淋浇',
+      choose_finish: '点缀与撒料', choose_finish_desc: '酱汁之上——色彩、脆感、香气',
+      mix_hint: '自由组合——克数自动重算',
+      sauce_hint: '可多选——伊斯坦布尔经典是番茄酱+蛋黄酱',
+      potato_hint: '可多选——每一个都会给你单独食谱',
+      cheesebase_hint: '可多选——混合不同的基底',
+      finish_hint: '可多选——或跳过此步骤',
+      next: '下一步', back: '返回', done: '完成！', new_kumpir: '构建新库姆皮尔',
+      print: '打印食谱',
+      result_title: '你的库姆皮尔准备好了！', result_subtitle: '你的专属组合',
+      potato_section: '土豆', potato_howto: '如何烘烤',
+      cheesebase_section: '奶酪黄油基底', cheesebase_howto: '如何压制',
+      filling_section: '馅料', filling_howto: '准备',
+      sauce_section: '酱汁', sauce_howto: '如何制作',
+      finish_section: '点缀', finish_howto: '如何上桌',
+      instructions_title: '库姆皮尔整体组装',
+      selected_count: '已选',
+      take_exactly: '所示克数——按所选馅料数均分',
+      my_kumpir: '我的库姆皮尔'
+    },
+    ar: {
+      header_title: 'صانع الكومبير',
+      restart: 'البدء من جديد',
+      slogan: 'نكهة الشارع الإسطنبولي — نسختك في 5 نقرات',
+      step_potato: 'البطاطس', step_cheesebase: 'القاعدة', step_filling: 'الحشوة', step_sauce: 'الصلصة', step_finish: 'اللمسة', step_result: 'الوصفة',
+      choose_potato: 'اختر البطاطس', choose_potato_desc: 'النوع وطريقة الخبز — أساس الكومبير',
+      choose_cheesebase: 'قاعدة الجبن والزبدة', choose_cheesebase_desc: 'ما يُهرس مع اللب في الداخل',
+      choose_filling: 'اختر الحشوة', choose_filling_desc: 'اختيار متعدد — الجرامات تُقسّم تلقائياً',
+      choose_sauce: 'اختر الصلصة', choose_sauce_desc: 'اسكب بسخاء بشكل متعرج',
+      choose_finish: 'اللمسة الأخيرة والتزيين', choose_finish_desc: 'يوضع فوق الصلصات — لون، قرمشة، رائحة',
+      mix_hint: 'ازج بينها — الجرامات تُحسب تلقائياً',
+      sauce_hint: 'يمكن اختيار عدة — الكلاسيك الإسطنبولي كاتشب+مايونيز',
+      potato_hint: 'اختيار متعدد — تحصل على وصفة لكل واحدة',
+      cheesebase_hint: 'اختيار متعدد — امزج قواعد مختلفة',
+      finish_hint: 'اختيار متعدد — أو تخطَّ هذه الخطوة',
+      next: 'التالي', back: 'رجوع', done: 'تم!', new_kumpir: 'بناء كومبير جديد',
+      print: 'طباعة الوصفة',
+      result_title: 'كومبيرك جاهز!', result_subtitle: 'تركيبتك المميزة',
+      potato_section: 'البطاطس', potato_howto: 'طريقة الخبز',
+      cheesebase_section: 'قاعدة الجبن والزبدة', cheesebase_howto: 'طريقة الهرس',
+      filling_section: 'الحشوة', filling_howto: 'التحضير',
+      sauce_section: 'الصلصة', sauce_howto: 'طريقة التحضير',
+      finish_section: 'اللمسة', finish_howto: 'طريقة التقديم',
+      instructions_title: 'التجميع الكامل للكومبير',
+      selected_count: 'المختار',
+      take_exactly: 'الوزن مقسّم على كل الحشوات المختارة',
+      my_kumpir: 'كومبيري'
+    }
+  }
+};
+
+// =====================================================
+// STATE
+// =====================================================
+let currentLang = 'en';
+let currentStep = 1;
+let selectedPotatoes = [];
+let selectedCheeseBases = [];
+let selectedFillings = [];
+let selectedSauces = [];
+let selectedFinishes = [];
+let activeFillingTab = 'meat';
+
+// =====================================================
+// HELPERS
+// =====================================================
+function t(key) { return DATA.i18n[currentLang][key] || DATA.i18n.ru[key] || key; }
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.querySelector('.container').style.direction = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (DATA.i18n[currentLang] && DATA.i18n[currentLang][key]) el.textContent = DATA.i18n[currentLang][key];
+  });
+  if (typeof renderCurrentStep === 'function') renderCurrentStep();
+  if (typeof updateMyKumpir === 'function') updateMyKumpir();
+}
+
+function goStep(n) {
+  document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  for (let i = 1; i <= 6; i++) {
+    const dot = document.getElementById('prog' + i);
+    dot.classList.toggle('active', i === n);
+    dot.classList.toggle('done', i < n);
+    if (i < 6) document.getElementById('line' + i).classList.toggle('done', i < n);
+  }
+  currentStep = n;
+  document.getElementById('restart-btn').style.display = n > 1 ? 'inline-block' : 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderCurrentStep();
+  updateMyKumpir();
+}
+
+function renderCurrentStep() {
+  switch(currentStep) {
+    case 1: renderPotatoes(); break;
+    case 2: renderCheeseBases(); break;
+    case 3: renderFillingTabs(); renderFillings(); break;
+    case 4: renderSauces(); break;
+    case 5: renderFinishes(); break;
+    case 6: renderResult(); break;
+  }
+}
+
+// Universal: render a strip (optional, with fallback) + cards below, with click
+function renderStripGroup(container, items, strips, selectedArr, onToggle, multi) {
+  container.innerHTML = '';
+  container.classList.add('strip-container');
+  let itemIdx = 0;
+
+  (strips || []).forEach(strip => {
+    const stripStartIdx = itemIdx;
+    const stripCount = Math.min(strip.count, items.length - itemIdx);
+
+    const img = document.createElement('img');
+    img.src = strip.file;
+    img.className = 'strip-img' + (stripCount === 1 ? ' single' : '');
+    img.onerror = () => { img.style.display = 'none'; };
+    img.onclick = (e) => {
+      const rect = img.getBoundingClientRect();
+      const col = Math.floor((e.clientX - rect.left) / (rect.width / stripCount));
+      const clickIdx = stripStartIdx + Math.min(col, stripCount - 1);
+      if (clickIdx < items.length) onToggle(items[clickIdx]);
+    };
+    container.appendChild(img);
+
+    const grid = document.createElement('div');
+    grid.className = 'cards';
+    grid.style.gridTemplateColumns = `repeat(${stripCount}, 1fr)`;
+    if (stripCount === 1) grid.style.maxWidth = '200px';
+    for (let i = 0; i < stripCount && itemIdx < items.length; i++, itemIdx++) {
+      grid.appendChild(makeCard(items[itemIdx], selectedArr, onToggle));
+    }
+    container.appendChild(grid);
+  });
+
+  // Leftover items without strip
+  if (itemIdx < items.length) {
+    const grid = document.createElement('div');
+    grid.className = 'cards';
+    for (; itemIdx < items.length; itemIdx++) {
+      grid.appendChild(makeCard(items[itemIdx], selectedArr, onToggle));
+    }
+    container.appendChild(grid);
+  }
+}
+
+function makeCard(item, selectedArr, onToggle) {
+  const isSelected = Array.isArray(selectedArr)
+    ? selectedArr.some(s => s.id === item.id)
+    : (selectedArr && selectedArr.id === item.id);
+  const card = document.createElement('div');
+  card.className = 'card' + (isSelected ? ' selected' : '');
+  card.innerHTML = `
+    <div class="card-check">✓</div>
+    <div class="card-name">${item.name[currentLang]}</div>
+    <div class="card-desc">${item.desc ? item.desc[currentLang] : (item.items ? item.items[currentLang] : '')}</div>
+  `;
+  card.onclick = () => onToggle(item);
+  return card;
+}
+
+// =====================================================
+// STEP 1: POTATO (multi)
+// =====================================================
+function renderPotatoes() {
+  const container = document.getElementById('potato-container');
+  renderStripGroup(container, DATA.potatoes, DATA.strips.potatoes, selectedPotatoes, (p) => {
+    const idx = selectedPotatoes.findIndex(s => s.id === p.id);
+    if (idx >= 0) selectedPotatoes.splice(idx, 1);
+    else selectedPotatoes.push(p);
+    document.getElementById('next1').disabled = selectedPotatoes.length === 0;
+    renderPotatoes();
+    renderPotatoDetail();
+    updateMyKumpir();
+  });
+  const countEl = document.getElementById('potatoes-count');
+  if (countEl) countEl.textContent = selectedPotatoes.length > 0 ? t('selected_count') + ': ' + selectedPotatoes.length : '';
+}
+
+function renderPotatoDetail() {
+  const d = document.getElementById('potato-detail');
+  if (selectedPotatoes.length === 0) { d.style.display = 'none'; return; }
+  d.style.display = 'block';
+  let html = '';
+  selectedPotatoes.forEach((p, i) => {
+    if (i > 0) html += '<hr style="border:none;border-top:1px solid #eee;margin:15px 0;">';
+    html += `<h3>${p.name[currentLang]}</h3><ul>`;
+    p.ingredients.forEach(ing => {
+      html += `<li><span>${ing.name[currentLang]}</span><span class="amount">${ing.amount}</span></li>`;
+    });
+    html += `</ul><p style="margin-top:10px;font-size:13px;line-height:1.6;color:#555;"><strong>${t('potato_howto')}:</strong> ${p.howto[currentLang]}</p>`;
+  });
+  d.innerHTML = html;
+}
+
+// =====================================================
+// STEP 2: CHEESE-BUTTER BASE (multi)
+// =====================================================
+function renderCheeseBases() {
+  const container = document.getElementById('cheesebase-container');
+  renderStripGroup(container, DATA.cheeseBases, DATA.strips.cheeseBases, selectedCheeseBases, (cb) => {
+    const idx = selectedCheeseBases.findIndex(s => s.id === cb.id);
+    if (idx >= 0) selectedCheeseBases.splice(idx, 1);
+    else selectedCheeseBases.push(cb);
+    document.getElementById('next2').disabled = selectedCheeseBases.length === 0;
+    renderCheeseBases();
+    renderCheeseBaseDetail();
+    updateMyKumpir();
+  });
+  const countEl = document.getElementById('cheesebases-count');
+  if (countEl) countEl.textContent = selectedCheeseBases.length > 0 ? t('selected_count') + ': ' + selectedCheeseBases.length : '';
+}
+
+function renderCheeseBaseDetail() {
+  const d = document.getElementById('cheesebase-detail');
+  if (selectedCheeseBases.length === 0) { d.style.display = 'none'; return; }
+  d.style.display = 'block';
+  let html = '';
+  selectedCheeseBases.forEach((cb, i) => {
+    if (i > 0) html += '<hr style="border:none;border-top:1px solid #eee;margin:15px 0;">';
+    html += `<h3>${cb.name[currentLang]}</h3><ul>`;
+    cb.ingredients.forEach(ing => {
+      html += `<li><span>${ing.name[currentLang]}</span><span class="amount">${ing.amount}</span></li>`;
+    });
+    html += `</ul><p style="margin-top:10px;font-size:13px;line-height:1.6;color:#555;"><strong>${t('cheesebase_howto')}:</strong> ${cb.howto[currentLang]}</p>`;
+  });
+  d.innerHTML = html;
+}
+
+// =====================================================
+// STEP 3: FILLINGS (multi, with tabs)
+// =====================================================
+function renderFillingTabs() {
+  const tabs = document.getElementById('filling-tabs');
+  tabs.innerHTML = '';
+  DATA.fillingCategories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-tab' + (activeFillingTab === cat.id ? ' active' : '');
+    btn.textContent = cat.name[currentLang];
+    btn.onclick = () => { activeFillingTab = cat.id; renderFillingTabs(); renderFillings(); };
+    tabs.appendChild(btn);
+  });
+}
+
+function renderFillings() {
+  const container = document.getElementById('filling-container');
+  const list = DATA.fillings[activeFillingTab];
+  const strips = DATA.strips.fillings[activeFillingTab];
+  renderStripGroup(container, list, strips, selectedFillings, (f) => {
+    const idx = selectedFillings.findIndex(s => s.id === f.id);
+    if (idx >= 0) selectedFillings.splice(idx, 1);
+    else selectedFillings.push(f);
+    document.getElementById('next3').disabled = selectedFillings.length === 0;
+    renderFillings();
+    updateMyKumpir();
+  });
+  const countEl = document.getElementById('fillings-count');
+  countEl.textContent = selectedFillings.length > 0 ? t('selected_count') + ': ' + selectedFillings.length : '';
+}
+
+// =====================================================
+// STEP 4: SAUCES (multi)
+// =====================================================
+function renderSauces() {
+  const container = document.getElementById('sauce-container');
+  renderStripGroup(container, DATA.sauces, DATA.strips.sauces, selectedSauces, (s) => {
+    const idx = selectedSauces.findIndex(x => x.id === s.id);
+    if (idx >= 0) selectedSauces.splice(idx, 1);
+    else selectedSauces.push(s);
+    document.getElementById('next4').disabled = selectedSauces.length === 0;
+    renderSauces();
+    updateMyKumpir();
+  });
+  const countEl = document.getElementById('sauces-count');
+  countEl.textContent = selectedSauces.length > 0 ? t('selected_count') + ': ' + selectedSauces.length : '';
+}
+
+// =====================================================
+// STEP 5: FINISHES (multi, can be empty)
+// =====================================================
+function renderFinishes() {
+  const container = document.getElementById('finish-container');
+  renderStripGroup(container, DATA.finishes, DATA.strips.finishes, selectedFinishes, (f) => {
+    const idx = selectedFinishes.findIndex(x => x.id === f.id);
+    if (idx >= 0) selectedFinishes.splice(idx, 1);
+    else selectedFinishes.push(f);
+    renderFinishes();
+    updateMyKumpir();
+  });
+  const countEl = document.getElementById('finishes-count');
+  countEl.textContent = selectedFinishes.length > 0 ? t('selected_count') + ': ' + selectedFinishes.length : '';
+}
+
+// =====================================================
+// STEP 6: RESULT
+// =====================================================
+function scaleItems(text, multiplier) {
+  if (multiplier === 1) return text;
+  return text.replace(/(\d+)\s*(г|g|мл|ml|克|غ|مل)/gi, (match, num, unit) => {
+    return Math.max(1, Math.round(parseInt(num) * multiplier)) + ' ' + unit;
+  });
+}
+
+function renderResult() {
+  const card = document.getElementById('result-card');
+  const fillings = selectedFillings;
+  const portionCount = fillings.length || 1;
+  const multiplier = 1 / portionCount;
+
+  let fillingNames = fillings.map(f => f.name[currentLang]).join(' + ');
+
+  let html = `
+    <h2>${t('result_title')}</h2>
+    <p class="result-subtitle">${fillingNames || '—'} — ${t('result_subtitle')}</p>`;
+
+  // Potatoes (one section per selected potato)
+  selectedPotatoes.forEach(p => {
+    html += `
+    <div class="result-section">
+      <h3>${t('potato_section')} — ${p.name[currentLang]}</h3>
+      <ul>`;
+    p.ingredients.forEach(ing => {
+      html += `<li><span>${ing.name[currentLang]}</span><span class="amount">${ing.amount}</span></li>`;
+    });
+    html += `</ul>
+      <p style="margin-top:10px;font-size:13px;line-height:1.6;color:#555;"><strong>${t('potato_howto')}:</strong> ${p.howto[currentLang]}</p>
+    </div>`;
+  });
+
+  // Cheese-butter bases (one section per selected base)
+  selectedCheeseBases.forEach(cb => {
+    html += `
+    <div class="result-section orange">
+      <h3>${t('cheesebase_section')} — ${cb.name[currentLang]}</h3>
+      <ul>`;
+    cb.ingredients.forEach(ing => {
+      html += `<li><span>${ing.name[currentLang]}</span><span class="amount">${ing.amount}</span></li>`;
+    });
+    html += `</ul>
+      <p style="margin-top:10px;font-size:13px;line-height:1.6;color:#555;"><strong>${t('cheesebase_howto')}:</strong> ${cb.howto[currentLang]}</p>
+    </div>`;
+  });
+
+  // Fillings (with auto-scale)
+  fillings.forEach(f => {
+    const itemsText = scaleItems(f.items[currentLang], multiplier);
+    html += `
+    <div class="result-section red">
+      <h3>${t('filling_section')} — ${f.name[currentLang]}</h3>
+      <p style="font-size:14px;">${itemsText}</p>`;
+    if (portionCount > 1) {
+      html += `<p style="font-size:12px;color:#E85D3A;font-weight:600;margin-top:4px;">✔ ${t('take_exactly')}</p>`;
+    }
+    html += `</div>`;
+  });
+
+  // Sauces
+  selectedSauces.forEach(s => {
+    html += `
+    <div class="result-section">
+      <h3>${t('sauce_section')} — ${s.name[currentLang]}</h3>
+      <p style="font-size:14px;">${s.items[currentLang]}</p>`;
+    if (s.howto && s.howto[currentLang]) {
+      html += `<p style="font-size:13px;margin-top:8px;line-height:1.5;color:#555;"><strong>${t('sauce_howto')}:</strong> ${s.howto[currentLang]}</p>`;
+    }
+    html += `</div>`;
+  });
+
+  // Finishes
+  selectedFinishes.forEach(fn => {
+    html += `
+    <div class="result-section purple">
+      <h3>${t('finish_section')} — ${fn.name[currentLang]}</h3>
+      <p style="font-size:14px;">${fn.items[currentLang]}</p>`;
+    if (fn.howto && fn.howto[currentLang]) {
+      html += `<p style="font-size:13px;margin-top:8px;line-height:1.5;color:#555;"><strong>${t('finish_howto')}:</strong> ${fn.howto[currentLang]}</p>`;
+    }
+    html += `</div>`;
+  });
+
+  // General assembly steps
+  html += `
+    <div class="result-steps">
+      <h3>${t('instructions_title')}</h3>
+      <ol>`;
+  DATA.instructions[currentLang].forEach(step => {
+    html += `<li>${step}</li>`;
+  });
+  html += `</ol></div>`;
+
+  card.innerHTML = html;
+}
+
+// =====================================================
+// MY KUMPIR PANEL
+// =====================================================
+function updateMyKumpir() {
+  const panel = document.getElementById('my-kumpir-panel');
+  const title = document.getElementById('mp-title');
+  const content = document.getElementById('mp-content');
+
+  title.textContent = t('my_kumpir');
+
+  if (selectedPotatoes.length === 0) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+
+  let html = '';
+  selectedPotatoes.forEach(p => { html += `<div class="mp-item">${p.name[currentLang]}</div>`; });
+  selectedCheeseBases.forEach(cb => { html += `<div class="mp-item base-cheese">${cb.name[currentLang]}</div>`; });
+  selectedFillings.forEach(f => { html += `<div class="mp-item filling">${f.name[currentLang]}</div>`; });
+  selectedSauces.forEach(s => { html += `<div class="mp-item sauce">${s.name[currentLang]}</div>`; });
+  selectedFinishes.forEach(fn => { html += `<div class="mp-item finish">${fn.name[currentLang]}</div>`; });
+  content.innerHTML = html;
+}
+
+// =====================================================
+// RESTART
+// =====================================================
+function restart() {
+  selectedPotatoes = [];
+  selectedCheeseBases = [];
+  selectedFillings = [];
+  selectedSauces = [];
+  selectedFinishes = [];
+  activeFillingTab = 'meat';
+
+  document.getElementById('next1').disabled = true;
+  document.getElementById('next2').disabled = true;
+  document.getElementById('next3').disabled = true;
+  document.getElementById('next4').disabled = true;
+  document.getElementById('potato-detail').style.display = 'none';
+  document.getElementById('cheesebase-detail').style.display = 'none';
+  document.getElementById('potatoes-count').textContent = '';
+  document.getElementById('cheesebases-count').textContent = '';
+  document.getElementById('my-kumpir-panel').style.display = 'none';
+  document.getElementById('restart-btn').style.display = 'none';
+
+  goStep(1);
+}
+
+// =====================================================
+// INIT
+// =====================================================
+setLang('en');
+renderPotatoes();
+</script>
+
+</body>
+</html>
